@@ -224,8 +224,13 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
             </span>
           </div>
 
-          <p className="font-num text-[42px] font-bold leading-none tracking-[-0.025em] text-accent-champagne">
-            {formatRupiah(summary.netCashThisMonth)}
+          <p className="font-num flex items-baseline gap-1.5 leading-none text-accent-champagne">
+            <span className="text-2xl font-semibold tracking-normal opacity-90">
+              {summary.netCashThisMonth < 0 ? "-Rp" : "Rp"}
+            </span>
+            <span className="text-[42px] font-bold tracking-[-0.02em]">
+              {formatRupiah(Math.abs(summary.netCashThisMonth)).replace(/^Rp/, "")}
+            </span>
           </p>
 
           <div className="space-y-2 pt-1">

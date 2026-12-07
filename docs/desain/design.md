@@ -11,8 +11,8 @@ Dokumen ini menjadi sumber kebenaran tunggal untuk warna, tipografi, geometri an
   1. Latar halaman memakai batu hangat `#f2efe9` agar kontainer putih `#ffffff` mengambang lembut dengan bayangan halus tanpa kotak bergaris kaku.
   2. Trio font lama (`Instrument Sans`, `DM Sans`, `IBM Plex Mono`) resmi diganti ke pasangan **`Outfit`** (Display & Angka) + **`Plus Jakarta Sans`** (UI & Teks) untuk menghapus kesan *coding font* pada nominal sewa sekaligus menyatu dengan nuansa *One UI Sans*.
   3. Seluruh identitas merek menggunakan aset logo resmi pada `apps/web/public/brand/`:
-     - **Logo bulat (`mark`):** `apps/web/public/brand/bantukos-mark.png` (ditempatkan di dalam lingkaran putih bersih, juga menjadi sumber ikon PWA `icon-192.png` dan `icon-512.png`).
-     - **Wordmark teks (`BantuKos`):** `apps/web/public/brand/bantukos-wordmark.png`.
+     - **Wordmark teks (`bantuKos`):** `apps/web/public/brand/bantukos-wordmark.png` (ditampilkan langsung di sidebar Desktop dan baris utilitas Mobile tanpa logo bulat duplikat di sebelahnya).
+     - **Ikon merek (`bK`):** `apps/web/public/brand/bantukos-mark.png` (dipakai khusus sebagai favicon browser dan sumber ikon PWA `icon-192.png` / `icon-512.png`).
 
 ---
 
@@ -116,8 +116,8 @@ Semua token berikut didefinisikan sekali pada berkas CSS tema utama `apps/web/sr
 4. **`EmptyState`:** Kartu squircle bersih berisi ikon lingkaran, kalimat singkat 1 baris, dan satu tombol kapsul aksi nyata.
 5. **`Field`:** Pembungkus input formulir berisi label jelas, input minimal tinggi `44px`, petunjuk singkat bila perlu, dan pesan kesalahan tepat di bawah kolom terkait.
 6. **`AppShell` (`Header` + `Floating Pill BottomNav` / `Seamless Rail`):**
-   - Mobile (`< 768px`): Baris utilitas atas minimal (logo bulat `bantukos-mark.png`, wordmark `bantukos-wordmark.png`, kapsul tanggal) + **Floating Pill Bottom Navigation Bar** melayang berisi 4 tab: **Beranda**, **Kamar**, **Kas**, **Akun** (tab aktif berada di dalam pil hijau lembut).
-   - Desktop (`>= 768px`): Navigasi kiri menyatu pada latar `#f2efe9` tanpa garis sekat kaku, memakai logo bulat + wordmark `BantuKos`, tombol navigasi kapsul penuh (aktif terangkat dalam kartu putih), dan widget status demo ringkas.
+   - Mobile (`< 768px`): Baris utilitas atas minimal (wordmark `bantukos-wordmark.png` + kapsul tanggal) + **Floating Pill Bottom Navigation Bar** melayang berisi 4 tab: **Beranda**, **Kamar**, **Kas**, **Akun** (tab aktif berada di dalam pil hijau lembut).
+   - Desktop (`>= 768px`): Navigasi kiri menyatu pada latar `#f2efe9` tanpa garis sekat kaku, memakai wordmark `bantukos-wordmark.png` di atas nama kos, tombol navigasi kapsul penuh (aktif terangkat dalam kartu putih), dan widget status demo ringkas.
 
 ---
 

@@ -30,24 +30,15 @@ export function AppShell({
     <div className="min-h-dvh bg-bg-page text-ink-primary md:flex">
       {/* Desktop / Tablet One UI 8 Seamless Navigation Rail (>= 768px) */}
       <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:bg-bg-page md:px-4 md:py-6">
-        <div className="flex items-center gap-3 px-2 pb-5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-bg-card p-1.5 shadow-card ring-1 ring-border-strong/60">
-            <img
-              src="/brand/bantukos-mark.png"
-              alt="Logo BantuKos"
-              className="h-full w-full object-contain"
-            />
-          </div>
-          <div className="min-w-0">
-            <img
-              src="/brand/bantukos-wordmark.png"
-              alt="BantuKos"
-              className="h-[22px] w-auto max-w-[136px] object-contain object-left"
-            />
-            <p className="mt-0.5 truncate text-[13px] font-medium text-ink-secondary">
-              {kosName}
-            </p>
-          </div>
+        <div className="px-2 pb-5">
+          <img
+            src="/brand/bantukos-wordmark.png"
+            alt="BantuKos"
+            className="h-6 w-auto max-w-[148px] object-contain object-left"
+          />
+          <p className="mt-1 truncate text-[13px] font-medium text-ink-secondary">
+            {kosName}
+          </p>
         </div>
 
         <nav aria-label="Menu utama" className="mt-1 flex flex-1 flex-col gap-1.5">
@@ -94,20 +85,11 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Minimal One UI 8 Top Utility Strip (< 768px) */}
         <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 md:hidden">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-bg-card p-1.5 shadow-card ring-1 ring-border-strong/60">
-              <img
-                src="/brand/bantukos-mark.png"
-                alt="Logo BantuKos"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <img
-              src="/brand/bantukos-wordmark.png"
-              alt="BantuKos"
-              className="h-[19px] w-auto object-contain"
-            />
-          </div>
+          <img
+            src="/brand/bantukos-wordmark.png"
+            alt="BantuKos"
+            className="h-[22px] w-auto object-contain"
+          />
 
           <span className="shrink-0 rounded-full bg-bg-card px-3.5 py-2 text-xs font-semibold tracking-[0.015em] text-ink-secondary shadow-card">
             {dateLabel}
