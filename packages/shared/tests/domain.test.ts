@@ -1,0 +1,193 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildRentReminderMessage,
+  buildRentReminderWaUrl,
+  calculateCashSummary,
+  calculateRoomDueStatus,
+  evaluateSubscriptionStatus,
+  formatMonthYearId,
+  formatRupiah,
+  getBillingPeriod,
+  isValidIndonesianWhatsapp,
+  normalizeWhatsapp,
+  PinSchema,
+  sortRoomsByPriority,
+  WhatsappSchema,
+} from "../src/index.js";
+
+describe("whatsapp utilities", () => {
+  it("normalizes Indonesian numbers to 62 prefix", () => {
+    expect(normalizeWhatsapp("0812-3456-7890")).toBe("6281234567890");
+    expect(normalizeWhatsapp("+62 812 3456 7890")).toBe("6281234567890");
+    expect(normalizeWhatsapp("81234567890")).toBe("6281234567890");
+  });
+
+  it("validates Indonesian WhatsApp numbers and rejects invalid ones", () => {
+    expect(isValidIndonesianWhatsapp("081234567890")).toBe(true);
+    expect(isValidIndonesianWhatsapp("0812")).toBe(false);
+    expect(WhatsappSchema.parse("0812-3456-7890")).toBe("6281234567890");
+  });
+
+  it("builds polite WA reminder message and wa.me URL", () => {
+    const msg = buildRentReminderMessage({
+      tenantName: "Andi Pratama",
+      roomCode: "A-02",
+      kosName: "Kos Melati Jaya",
+      billingPeriod: "2026-12",
+      monthlyRent: 1150000,
+      dueDay: 8,
+    });
+    expect(msg).toContain("Andi Pratama");
+    expect(msg).toContain("Kamar A-02");
+    expect(msg).toContain("Desember 2026");
+    expect(msg).toContain("Rp1.150.000");
+
+    const url = buildRentReminderWaUrl("081299990002", {
+      tenantName: "Andi Pratama",
+      roomCode: "A-02",
+      kosName: "Kos Melati Jaya",
+      billingPeriod: "2026-12",
+      monthlyRent: 1150000,
+      dueDay: 8,
+    });
+    expect(url.startsWith("https://wa.me/6281299990002?text=")).toBe(true);
+  });
+});
+
+describe("money and date formatting", () => {
+  it("formats integer Rupiah without decimals", () => {
+    expect(formatRupiah(0)).toBe("Rp0");
+    expect(formatRupiah(1150000)).toBe("Rp1.150.000");
+    expect(formatRupiah(-150000)).toBe("-Rp150.000");
+  });
+
+  it("formats billing period in Indonesian", () => {
+    const date = new Date(2026, 11, 10); // 10 Dec 2026
+    expect(getBillingPeriod(date)).toBe("2026-12");
+    expect(formatMonthYearId("2026-12")).toBe("Desember 2026");
+  });
+});
+
+describe("due-date status calculator (ClockService deterministic)", () => {
+  const refDate = new Date(2026, 11, 10, 9, 0, 0); // 10 Dec 2026
+
+  it("handles H+5 overdue, H0 due today, H-1..H-3 due soon, H-4 scheduled", () => {
+    expect(
+      calculateRoomDueStatus({
+        occupancyStatus: "OCCUPIED",
+        dueDay: 5,
+        isPaidForPeriod: false,
+        now: refDate,
+      })
+    ).toMatchObject({ status: "OVERDUE", daysDiff: -5, priorityRank: 0 });
+
+    expect(
+      calculateRoomDueStatus({
+        occupancyStatus: "OCCUPIED",
+        dueDay: 10,
+        isPaidForPeriod: false,
+        now: refDate,
+      })
+    ).toMatchObject({ status: "OVERDUE", daysDiff: 0, detailText: "Tgl 10 · Hari ini" });
+
+    expect(
+      calculateRoomDueStatus({
+        occupancyStatus: "OCCUPIED",
+        dueDay: 11,
+        isPaidForPeriod: false,
+        now: refDate,
+      })
+    ).toMatchObject({ status: "DUE_SOON", label: "Segera (H-1)", priorityRank: 1 });
+
+    expect(
+      calculateRoomDueStatus({
+        occupancyStatus: "OCCUPIED",
+        dueDay: 13,
+        isPaidForPeriod: false,
+        now: refDate,
+      })
+    ).toMatchObject({ status: "DUE_SOON", label: "Segera (H-3)", priorityRank: 1 });
+
+    expect(
+      calculateRoomDueStatus({
+        occupancyStatus: "OCCUPIED",
+        dueDay: 14,
+        isPaidForPeriod: false,
+        now: refDate,
+      })
+    ).toMatchObject({ status: "SCHEDULED", priorityRank: 2 });
+  });
+
+  it("handles PAID and VACANT rooms regardless of dueDay", () => {
+    expect(
+      calculateRoomDueStatus({
+        occupancyStatus: "OCCUPIED",
+        dueDay: 5,
+        isPaidForPeriod: true,
+        now: refDate,
+      })
+    ).toMatchObject({ status: "PAID", priorityRank: 3 });
+
+    expect(
+      calculateRoomDueStatus({
+        occupancyStatus: "VACANT",
+        dueDay: 5,
+        isPaidForPeriod: false,
+        now: refDate,
+      })
+    ).toMatchObject({ status: "VACANT", priorityRank: 4 });
+  });
+
+  it("sorts priority rooms overdue first then due soon then dueDay", () => {
+    const sorted = sortRoomsByPriority([
+      { code: "A-03", dueDay: 11, duePriorityRank: 1 },
+      { code: "B-01", dueDay: 10, duePriorityRank: 0 },
+      { code: "A-01", dueDay: 5, duePriorityRank: 0 },
+    ]);
+    expect(sorted.map((r) => r.code)).toEqual(["A-01", "B-01", "A-03"]);
+  });
+});
+
+describe("append-only cashflow ledger calculation", () => {
+  it("computes rent income, expense, net profit, and reversals accurately", () => {
+    const summary = calculateCashSummary([
+      { type: "INCOME", direction: "IN", amount: 1150000 },
+      { type: "EXPENSE", direction: "OUT", amount: 150000 },
+    ]);
+    expect(summary).toEqual({
+      rentIncome: 1150000,
+      totalExpense: 150000,
+      netProfit: 1000000,
+      totalIn: 1150000,
+      totalOut: 150000,
+    });
+
+    const afterVoid = calculateCashSummary([
+      { type: "INCOME", direction: "IN", amount: 1150000 },
+      { type: "INCOME", direction: "OUT", amount: 1150000, reversesEntryId: "entry-1" },
+    ]);
+    expect(afterVoid.netProfit).toBe(0);
+    expect(afterVoid.rentIncome).toBe(0);
+  });
+});
+
+describe("subscription & pin schemas", () => {
+  it("evaluates active, expiring soon (H-7), and expired states", () => {
+    const now = new Date(2026, 11, 10);
+    expect(evaluateSubscriptionStatus(new Date(2027, 5, 10), now).state).toBe("ACTIVE");
+    expect(evaluateSubscriptionStatus(new Date(2026, 11, 15), now)).toMatchObject({
+      state: "EXPIRING_SOON",
+      isReadOnly: false,
+    });
+    expect(evaluateSubscriptionStatus(new Date(2026, 11, 9), now)).toMatchObject({
+      state: "EXPIRED",
+      isReadOnly: true,
+    });
+  });
+
+  it("enforces exact 6-digit PIN", () => {
+    expect(PinSchema.safeParse("123456").success).toBe(true);
+    expect(PinSchema.safeParse("12345").success).toBe(false);
+    expect(PinSchema.safeParse("12345a").success).toBe(false);
+  });
+});

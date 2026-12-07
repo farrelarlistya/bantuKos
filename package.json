@@ -1,0 +1,24 @@
+{
+  "name": "bantukos-pwa",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm --workspace=@bantukos/api run dev",
+    "dev:web": "npm --workspace=@bantukos/web run dev",
+    "build": "npm --workspace=@bantukos/shared run build && npm --workspace=@bantukos/api run build && npm --workspace=@bantukos/web run build",
+    "typecheck": "npm --workspace=@bantukos/shared run typecheck && npm --workspace=@bantukos/api run typecheck && npm --workspace=@bantukos/web run typecheck",
+    "test": "npm --workspace=@bantukos/shared run test",
+    "db:generate": "npm --workspace=@bantukos/api run db:generate",
+    "db:push": "npm --workspace=@bantukos/api run db:push",
+    "demo:reset": "npm --workspace=@bantukos/api run demo:reset"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  }
+}
