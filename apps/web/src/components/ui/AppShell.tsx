@@ -4,8 +4,7 @@ import { BookOpen, DoorOpen, Home, User } from "lucide-react";
 
 export interface AppShellProps {
   kosName: string;
-  monthLabel: string;
-  shortMonthLabel: string;
+  dateLabel: string;
   ownerName?: string;
   totalRooms?: number;
   demoMode?: boolean;
@@ -21,8 +20,7 @@ const NAV_ITEMS = [
 
 export function AppShell({
   kosName,
-  monthLabel,
-  shortMonthLabel,
+  dateLabel,
   ownerName,
   totalRooms,
   demoMode = false,
@@ -30,24 +28,29 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="min-h-dvh bg-bg-page text-ink-primary md:flex">
-      {/* Desktop Left Sidebar (>= 768px) */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-62 md:shrink-0 md:flex-col md:border-r md:border-border-ledger md:bg-bg-card md:px-4 md:py-6">
-        <div className="flex items-center gap-2.5 border-b border-border-ledger pb-4">
-          <div
-            aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brand-forest font-display text-sm font-bold text-ink-on-dark"
-          >
-            BK
+      {/* Desktop / Tablet One UI 8 Seamless Navigation Rail (>= 768px) */}
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:bg-bg-page md:px-4 md:py-6">
+        <div className="flex items-center gap-3 px-2 pb-5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-bg-card p-1.5 shadow-card ring-1 ring-border-strong/60">
+            <img
+              src="/brand/bantukos-mark.png"
+              alt="Logo BantuKos"
+              className="h-full w-full object-contain"
+            />
           </div>
           <div className="min-w-0">
-            <p className="truncate font-display text-[17px] font-semibold leading-tight text-ink-primary">
-              BantuKos
+            <img
+              src="/brand/bantukos-wordmark.png"
+              alt="BantuKos"
+              className="h-[22px] w-auto max-w-[136px] object-contain object-left"
+            />
+            <p className="mt-0.5 truncate text-[13px] font-medium text-ink-secondary">
+              {kosName}
             </p>
-            <p className="truncate text-[13px] text-ink-secondary">{kosName}</p>
           </div>
         </div>
 
-        <nav aria-label="Menu utama" className="mt-4 flex flex-1 flex-col gap-1.5">
+        <nav aria-label="Menu utama" className="mt-1 flex flex-1 flex-col gap-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const label =
@@ -60,14 +63,14 @@ export function AppShell({
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex min-h-11 items-center gap-3 rounded-[10px] px-3.5 text-[15px] transition-colors ${
+                  `flex min-h-12 items-center gap-3 rounded-full px-4.5 text-[15px] transition-all ${
                     isActive
-                      ? "bg-brand-forest-soft font-semibold text-brand-forest"
-                      : "font-medium text-ink-secondary hover:bg-bg-surface hover:text-ink-primary"
+                      ? "bg-bg-card font-bold tracking-[-0.01em] text-brand-forest shadow-card"
+                      : "font-medium text-ink-secondary hover:bg-bg-card/60 hover:text-ink-primary"
                   }`
                 }
               >
-                <Icon className="h-[18px] w-[18px] shrink-0" />
+                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
                 <span>{label}</span>
               </NavLink>
             );
@@ -75,58 +78,53 @@ export function AppShell({
         </nav>
 
         {demoMode ? (
-          <div className="mt-4 rounded-[10px] border border-status-warning-border bg-status-warning-bg p-3">
-            <p className="text-xs font-semibold text-status-warning">Mode Demo Aktif</p>
-            <p className="mt-0.5 text-[13px] text-ink-secondary">
-              {ownerName ? `${ownerName}` : "Akun Demo"}
+          <div className="mt-4 rounded-[22px] bg-bg-card p-4 shadow-card">
+            <p className="text-xs font-bold tracking-[0.02em] text-status-warning">
+              Mode Demo Aktif
+            </p>
+            <p className="mt-0.5 text-[13px] font-medium text-ink-secondary">
+              {ownerName ? ownerName : "Akun Demo"}
               {typeof totalRooms === "number" ? ` · ${totalRooms} Kamar` : ""}
             </p>
           </div>
         ) : null}
       </aside>
 
-      {/* Main Column */}
+      {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile Compact Header (< 768px) */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-ledger bg-bg-card px-4 md:hidden">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brand-forest font-display text-sm font-bold text-ink-on-dark"
-            >
-              BK
+        {/* Mobile Minimal One UI 8 Top Utility Strip (< 768px) */}
+        <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 md:hidden">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-bg-card p-1.5 shadow-card ring-1 ring-border-strong/60">
+              <img
+                src="/brand/bantukos-mark.png"
+                alt="Logo BantuKos"
+                className="h-full w-full object-contain"
+              />
             </div>
-            <h1 className="truncate font-display text-xl font-semibold text-ink-primary">
-              {kosName}
-            </h1>
+            <img
+              src="/brand/bantukos-wordmark.png"
+              alt="BantuKos"
+              className="h-[19px] w-auto object-contain"
+            />
           </div>
 
-          <span className="shrink-0 rounded-lg border border-border-ledger bg-bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-secondary">
-            {shortMonthLabel}
+          <span className="shrink-0 rounded-full bg-bg-card px-3.5 py-2 text-xs font-semibold tracking-[0.015em] text-ink-secondary shadow-card">
+            {dateLabel}
           </span>
         </header>
 
-        {/* Main Content */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-24 md:px-9 md:py-8">
-          {/* Desktop Top Header Row */}
-          <div className="mb-6 hidden items-center justify-between gap-4 md:flex">
-            <h1 className="font-display text-[28px] font-semibold tracking-tight text-ink-primary">
-              {kosName}
-            </h1>
-            <span className="rounded-lg border border-border-ledger bg-bg-surface px-3.5 py-2 text-sm font-medium text-ink-secondary">
-              {monthLabel}
-            </span>
-          </div>
-
+        {/* Main Workspace */}
+        <main className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-2 pb-28 md:px-8 md:py-7">
           {children}
         </main>
 
-        {/* Mobile Fixed 4-Tab Bottom Navigation (< 768px) */}
+        {/* Iconic One UI 8 Floating Pill Bottom Navigation Bar (< 768px) */}
         <nav
           aria-label="Navigasi bawah"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border-ledger bg-bg-card px-3 py-2 md:hidden"
+          className="pointer-events-none fixed inset-x-4 bottom-4 z-30 md:hidden"
         >
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-border-strong/80 bg-bg-card/95 p-1.5 shadow-floating-nav backdrop-blur-md">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
@@ -135,23 +133,19 @@ export function AppShell({
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `relative flex min-h-13 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1 text-[13px] transition-colors ${
+                    `flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-xs transition-all ${
                       isActive
-                        ? "bg-brand-forest-soft font-semibold text-brand-forest"
-                        : "font-medium text-ink-secondary hover:bg-bg-surface hover:text-ink-primary"
+                        ? "bg-brand-forest-soft font-bold text-brand-forest"
+                        : "font-medium text-ink-secondary hover:bg-bg-page hover:text-ink-primary"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      {isActive ? (
-                        <span
-                          aria-hidden="true"
-                          className="h-1 w-6 rounded-full bg-brand-forest"
-                        />
-                      ) : (
-                        <Icon className="h-[18px] w-[18px]" />
-                      )}
+                      <Icon
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={isActive ? 2.1 : 1.75}
+                      />
                       <span>{item.label}</span>
                     </>
                   )}

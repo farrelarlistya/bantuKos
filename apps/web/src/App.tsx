@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import type { DashboardBerandaResponse } from "@bantukos/shared";
+import { formatDateId, type DashboardBerandaResponse } from "@bantukos/shared";
 import { AppShell, ToastProvider } from "./components/ui";
 import { fetchBeranda } from "./lib/api";
 import { BerandaPage } from "./pages/BerandaPage";
@@ -32,11 +32,12 @@ function AppContent() {
     void loadBeranda();
   }, [loadBeranda]);
 
+  const dateLabel = data ? formatDateId(data.serverDateIso) : "Hari Ini";
+
   return (
     <AppShell
       kosName={data?.kos.name ?? "BantuKos"}
-      monthLabel={data?.monthLabel ?? "Bulan Berjalan"}
-      shortMonthLabel={data?.shortMonthLabel ?? "Bulan Ini"}
+      dateLabel={dateLabel}
       ownerName={data?.owner.name}
       totalRooms={data?.summary.totalRooms}
       demoMode={data?.demoMode ?? true}

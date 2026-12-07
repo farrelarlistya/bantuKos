@@ -77,7 +77,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-bg-dark/45 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-bg-dark/45 p-4 backdrop-blur-[2px] sm:items-center"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -89,17 +89,20 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full ${maxWidthClass} rounded-2xl border border-border-ledger bg-bg-card p-5 shadow-modal`}
+        className={`w-full ${maxWidthClass} rounded-[26px] bg-bg-card p-6 shadow-modal`}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id={titleId} className="font-display text-lg font-semibold text-ink-primary">
+          <h2
+            id={titleId}
+            className="font-display text-xl font-bold tracking-[-0.02em] text-ink-primary"
+          >
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-bg-surface hover:text-ink-primary"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-page text-ink-secondary hover:bg-bg-surface hover:text-ink-primary"
           >
             <X className="h-5 w-5" />
           </button>
@@ -108,7 +111,7 @@ export function Modal({
         <div className="text-base text-ink-primary">{children}</div>
 
         {footer ? (
-          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {footer}
           </div>
         ) : null}
@@ -156,7 +159,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="min-h-11 rounded-lg border border-border-strong bg-bg-surface px-4 text-sm font-medium text-ink-primary hover:bg-border-ledger/60 disabled:opacity-50"
+            className="min-h-11 rounded-full bg-bg-page px-5 text-sm font-semibold text-ink-primary hover:bg-bg-surface disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -164,7 +167,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`min-h-11 rounded-lg px-5 text-sm font-semibold transition-colors disabled:opacity-50 ${confirmClass}`}
+            className={`min-h-11 rounded-full px-6 text-sm font-semibold transition-colors disabled:opacity-50 ${confirmClass}`}
           >
             {loading ? "Menyimpan..." : confirmLabel}
           </button>
@@ -243,7 +246,7 @@ export function PromptDialog({
               if (error) setError(null);
             }}
             placeholder={placeholder}
-            className="min-h-11 w-full rounded-lg border border-border-strong bg-bg-card px-3 text-base text-ink-primary placeholder:text-ink-secondary/70"
+            className="min-h-11 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base text-ink-primary placeholder:text-ink-secondary/70"
           />
         )}
       </Field>

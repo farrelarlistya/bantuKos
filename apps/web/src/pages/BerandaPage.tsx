@@ -9,10 +9,13 @@ import {
   type DashboardRoomItem,
 } from "@bantukos/shared";
 import {
+  AlertCircle,
   AlertTriangle,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   Copy,
   ExternalLink,
   RefreshCw,
@@ -91,8 +94,20 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
   }
 
   const { summary, subscription, priorityRooms, otherRooms } = data;
+  const overdueRooms = priorityRooms.filter((r) => r.dueStatus === "OVERDUE");
+  const dueSoonRooms = priorityRooms.filter((r) => r.dueStatus === "DUE_SOON");
+  const overdueSum = overdueRooms.reduce((acc, r) => acc + r.monthlyRent, 0);
+  const dueSoonSum = dueSoonRooms.reduce((acc, r) => acc + r.monthlyRent, 0);
+
   const showPackageBanner =
     subscription.state === "EXPIRING_SOON" || subscription.state === "EXPIRED";
+
+  const occupiedBase = Math.max(1, summary.occupiedRooms);
+  const paidPct = (summary.paidCount / occupiedBase) * 100;
+  const overduePct = (summary.overdueCount / occupiedBase) * 100;
+  const dueSoonPct = (summary.dueSoonCount / occupiedBase) * 100;
+
+  const dateLabel = formatDateId(data.serverDateIso);
 
   const waUrl =
     waRoom && waRoom.activeTenantName && waRoom.activeTenantWhatsapp
@@ -118,16 +133,40 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
         })
       : "";
 
+  const statusHeadline =
+    summary.needActionCount > 0
+      ? `${summary.needActionCount} kamar perlu ditagih`
+      : "Semua kamar bulan ini sudah lunas";
+
   return (
-    <div className="space-y-5 md:space-y-6">
-      {/* Spanduk Paket Kondisional (Hanya Muncul Bila H-7 atau Berakhir) */}
+    <div className="space-y-4 md:space-y-5">
+      {/* One UI 8 Viewing Area (Mobile Centered) & Adaptive Header (Desktop) */}
+      <header className="flex flex-col items-center px-2 pt-4 pb-2 text-center md:flex-row md:items-center md:justify-between md:px-1 md:pt-1 md:pb-1 md:text-left">
+        <div>
+          <h1 className="font-display text-[34px] font-bold leading-tight tracking-[-0.025em] text-ink-primary md:text-[32px] md:tracking-[-0.022em]">
+            {data.kos.name}
+          </h1>
+          <p className="mt-1 text-sm font-medium text-ink-secondary">
+            <span className="md:hidden">
+              {statusHeadline} · {data.shortMonthLabel}
+            </span>
+            <span className="hidden md:inline">{statusHeadline} bulan ini</span>
+          </p>
+        </div>
+
+        <span className="hidden shrink-0 rounded-full bg-bg-card px-4 py-2 text-[13px] font-semibold tracking-[0.015em] text-ink-secondary shadow-card md:inline-flex">
+          {dateLabel}
+        </span>
+      </header>
+
+      {/* Spanduk Paket Kondisional (Hanya Muncul Bila H-7 atau Habis) */}
       {showPackageBanner ? (
         <section
           aria-label="Status masa paket"
-          className={`flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
+          className={`flex flex-col gap-3 rounded-[24px] p-4 shadow-card sm:flex-row sm:items-center sm:justify-between sm:px-5 ${
             subscription.state === "EXPIRED"
-              ? "border-status-danger-border bg-status-danger-bg"
-              : "border-status-warning-border bg-status-warning-bg"
+              ? "bg-status-danger-bg ring-1 ring-status-danger-border"
+              : "bg-status-warning-bg ring-1 ring-status-warning-border"
           }`}
         >
           <div className="flex items-start gap-3">
@@ -141,7 +180,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
             />
             <div>
               <p
-                className={`text-sm font-semibold ${
+                className={`text-sm font-bold ${
                   subscription.state === "EXPIRED"
                     ? "text-status-danger"
                     : "text-status-warning"
@@ -162,132 +201,289 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
           <button
             type="button"
             onClick={() => navigate("/akun")}
-            className="min-h-11 shrink-0 rounded-lg bg-brand-forest px-4 text-sm font-semibold text-white hover:bg-brand-forest-hover"
+            className="min-h-11 shrink-0 rounded-full bg-brand-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest-hover"
           >
             Perpanjang Paket
           </button>
         </section>
       ) : null}
 
-      {/* Ringkasan 3 Angka Utama */}
-      <section aria-label="Ringkasan kos bulan ini" className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-        <div className="rounded-xl border border-status-danger-border bg-status-danger-bg p-3.5 md:p-4.5">
-          <p className="text-sm font-medium text-status-danger">Perlu Ditagih</p>
-          <p className="font-mono-num mt-1 text-[22px] font-semibold leading-tight text-status-danger md:text-2xl">
-            {summary.needActionCount} Kamar
-          </p>
-          <p className="mt-1 text-[13px] font-medium text-status-warning md:text-sm">
-            {summary.overdueCount} telat · {summary.dueSoonCount} segera
-          </p>
-        </div>
+      {/* One UI 8 Widget Bento Row: Hero Dark Cashbook + 2 Quick-Glance Squircle Tiles */}
+      <section
+        aria-label="Ringkasan kos bulan ini"
+        className="grid grid-cols-2 gap-2.5 md:grid-cols-12 md:gap-3.5"
+      >
+        {/* Hero Dark Cashbook Widget */}
+        <div className="bg-hero-ledger col-span-2 flex flex-col justify-between gap-2.5 rounded-[28px] p-5 shadow-hero md:col-span-6 md:px-6 md:py-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[13px] font-semibold tracking-[0.015em] text-[#c8c0b4]">
+              Kas Bulan Ini
+            </p>
+            <span className="rounded-full bg-[#28231e] px-3 py-1 text-xs font-semibold tracking-[0.015em] text-[#e8e3da]">
+              {data.monthLabel}
+            </span>
+          </div>
 
-        <div className="rounded-xl border border-[#c9dfd6] bg-brand-forest-soft p-3.5 md:p-4.5">
-          <p className="text-sm font-medium text-brand-forest">Sudah Lunas</p>
-          <p className="font-mono-num mt-1 text-[22px] font-semibold leading-tight text-brand-forest md:text-2xl">
-            {summary.paidCount} / {summary.occupiedRooms}
-          </p>
-          <p className="mt-1 text-[13px] text-ink-secondary md:text-sm">
-            {summary.vacantRooms} kamar kosong
-          </p>
-        </div>
-
-        <div className="col-span-2 flex items-center justify-between rounded-xl bg-bg-dark px-4 py-3.5 md:col-span-1 md:flex-col md:items-start md:justify-center md:p-4.5">
-          <p className="text-sm font-medium text-border-ledger">Kas Bulan Ini</p>
-          <p className="font-mono-num text-[22px] font-semibold leading-tight text-accent-champagne md:mt-1 md:text-2xl">
+          <p className="font-num text-[42px] font-bold leading-none tracking-[-0.025em] text-accent-champagne">
             {formatRupiah(summary.netCashThisMonth)}
           </p>
-          <p className="mt-1 hidden text-sm text-[#bdb5a9] md:block">
-            Terpisah dari belanja harian
-          </p>
-        </div>
-      </section>
 
-      {/* Daftar Prioritas "Perlu Tindakan Bulan Ini" */}
-      <section aria-labelledby="heading-prioritas" className="space-y-3 md:space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2
-            id="heading-prioritas"
-            className="font-display text-lg font-semibold text-ink-primary"
-          >
-            Perlu Tindakan Bulan Ini
-          </h2>
-          <span className="text-sm font-medium text-ink-secondary">
-            {priorityRooms.length} kamar
-          </span>
-        </div>
+          <div className="space-y-2 pt-1">
+            <div
+              aria-hidden="true"
+              className="flex h-1.5 w-full gap-1 overflow-hidden rounded-full"
+            >
+              {paidPct > 0 ? (
+                <div
+                  className="h-full rounded-full bg-[#8cd1b5]"
+                  style={{ width: `${paidPct}%` }}
+                />
+              ) : null}
+              {overduePct > 0 ? (
+                <div
+                  className="h-full rounded-full bg-[#d16240]"
+                  style={{ width: `${overduePct}%` }}
+                />
+              ) : null}
+              {dueSoonPct > 0 ? (
+                <div
+                  className="h-full rounded-full bg-[#cca56a]"
+                  style={{ width: `${dueSoonPct}%` }}
+                />
+              ) : null}
+              <div className="h-full flex-1 rounded-full bg-[#342f2a]" />
+            </div>
 
-        {priorityRooms.length === 0 ? (
-          <EmptyState
-            icon={<CheckCircle2 className="h-6 w-6" />}
-            title="Semua kamar bulan ini sudah lunas."
-            actionLabel="Lihat Daftar Kamar"
-            onAction={() => navigate("/kamar")}
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
-            {priorityRooms.map((room) => (
-              <PriorityRoomCard
-                key={room.id}
-                room={room}
-                disabled={subscription.isReadOnly}
-                onSendWa={() => setWaRoom(room)}
-                onMarkPaid={() => setPayRoom(room)}
-              />
-            ))}
+            <div className="flex items-center justify-between text-[13px] tracking-[0.01em]">
+              <span className="font-semibold text-[#8cd1b5]">
+                Sudah lunas {summary.paidCount} / {summary.occupiedRooms} kamar
+              </span>
+              <span className="font-medium text-[#c4bcb0]">
+                {summary.vacantRooms} kosong
+              </span>
+            </div>
           </div>
-        )}
+        </div>
+
+        {/* Squircle Tile 1: Jatuh Tempo */}
+        <div className="col-span-1 flex flex-col justify-between gap-3 rounded-[24px] bg-bg-card p-4 shadow-card md:col-span-3 md:rounded-[26px] md:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-status-danger-bg text-status-danger md:h-10 md:w-10"
+            >
+              <AlertCircle className="h-[18px] w-[18px]" strokeWidth={1.85} />
+            </span>
+            <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-danger md:text-[34px]">
+              {summary.overdueCount}
+            </span>
+          </div>
+          <div>
+            <p className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary md:text-base">
+              Jatuh Tempo
+            </p>
+            <p className="font-num mt-0.5 text-sm font-semibold tracking-[-0.01em] text-status-danger md:text-[15px]">
+              {formatRupiah(overdueSum)}
+            </p>
+          </div>
+        </div>
+
+        {/* Squircle Tile 2: Segera (H-3) */}
+        <div className="col-span-1 flex flex-col justify-between gap-3 rounded-[24px] bg-bg-card p-4 shadow-card md:col-span-3 md:rounded-[26px] md:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-status-warning-bg text-status-warning md:h-10 md:w-10"
+            >
+              <Clock className="h-[18px] w-[18px]" strokeWidth={1.85} />
+            </span>
+            <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-warning md:text-[34px]">
+              {summary.dueSoonCount}
+            </span>
+          </div>
+          <div>
+            <p className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary md:text-base">
+              Segera (H-3)
+            </p>
+            <p className="font-num mt-0.5 text-sm font-semibold tracking-[-0.01em] text-status-warning md:text-[15px]">
+              {formatRupiah(dueSoonSum)}
+            </p>
+          </div>
+        </div>
       </section>
+
+      {/* Daftar Prioritas (2 Grup One UI 8: Jatuh Tempo & Segera Jatuh Tempo) */}
+      {priorityRooms.length === 0 ? (
+        <EmptyState
+          icon={<CheckCircle2 className="h-6 w-6" />}
+          title="Semua kamar bulan ini sudah lunas."
+          actionLabel="Lihat Daftar Kamar"
+          onAction={() => navigate("/kamar")}
+        />
+      ) : (
+        <div className="space-y-4 md:space-y-5">
+          {/* Grup 1: Jatuh Tempo (Tegas, Aksi Primer Solid) */}
+          {overdueRooms.length > 0 ? (
+            <section aria-labelledby="heading-jatuh-tempo" className="space-y-2">
+              <div className="flex items-center justify-between px-3 pt-1">
+                <h2
+                  id="heading-jatuh-tempo"
+                  className="text-[13px] font-bold tracking-[0.025em] text-status-danger"
+                >
+                  Jatuh Tempo
+                </h2>
+                <span className="font-num text-[13px] font-semibold text-ink-secondary">
+                  <span className="md:hidden">{overdueRooms.length} kamar</span>
+                  <span className="hidden md:inline">
+                    {overdueRooms.length} kamar · {formatRupiah(overdueSum)}
+                  </span>
+                </span>
+              </div>
+
+              <div className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+                {overdueRooms.map((room, index) => (
+                  <div key={room.id}>
+                    {index > 0 ? (
+                      <div
+                        aria-hidden="true"
+                        className="mr-4 ml-[72px] h-px bg-border-ledger md:mr-5 md:ml-[76px]"
+                      />
+                    ) : null}
+                    <OneUiRoomRow
+                      room={room}
+                      tier="overdue"
+                      disabled={subscription.isReadOnly}
+                      onSendWa={() => setWaRoom(room)}
+                      onMarkPaid={() => setPayRoom(room)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {/* Grup 2: Segera Jatuh Tempo (Lebih Tenang, Aksi Outlined) */}
+          {dueSoonRooms.length > 0 ? (
+            <section aria-labelledby="heading-segera" className="space-y-2">
+              <div className="flex items-center justify-between px-3 pt-1">
+                <h2
+                  id="heading-segera"
+                  className="text-[13px] font-bold tracking-[0.025em] text-status-warning"
+                >
+                  Segera Jatuh Tempo (H-3)
+                </h2>
+                <span className="font-num text-[13px] font-semibold text-ink-secondary">
+                  <span className="md:hidden">{dueSoonRooms.length} kamar</span>
+                  <span className="hidden md:inline">
+                    {dueSoonRooms.length} kamar · {formatRupiah(dueSoonSum)}
+                  </span>
+                </span>
+              </div>
+
+              <div className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+                {dueSoonRooms.map((room, index) => (
+                  <div key={room.id}>
+                    {index > 0 ? (
+                      <div
+                        aria-hidden="true"
+                        className="mr-4 ml-[72px] h-px bg-border-ledger md:mr-5 md:ml-[76px]"
+                      />
+                    ) : null}
+                    <OneUiRoomRow
+                      room={room}
+                      tier="due_soon"
+                      disabled={subscription.isReadOnly}
+                      onSendWa={() => setWaRoom(room)}
+                      onMarkPaid={() => setPayRoom(room)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      )}
 
       {/* Bagian Sekunder Tertutup Secara Bawaan (Kamar Lainnya) */}
       {otherRooms.length > 0 ? (
-        <section aria-label="Kamar lainnya" className="space-y-3">
+        <section aria-label="Kamar lainnya" className="space-y-2.5">
           <button
             type="button"
             aria-expanded={otherRoomsOpen}
             onClick={() => setOtherRoomsOpen((prev) => !prev)}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border-ledger bg-bg-surface px-4 py-3 text-left text-sm font-medium text-ink-primary hover:bg-border-ledger/50"
+            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[24px] bg-bg-card px-5 py-3.5 text-left shadow-card transition-colors hover:bg-bg-card/85"
           >
-            <span>
-              Kamar lainnya ({summary.scheduledCount} terjadwal · {summary.vacantRooms}{" "}
-              kosong)
-            </span>
-            <span className="inline-flex items-center gap-1 text-ink-secondary">
-              {otherRoomsOpen ? "Tutup" : "Lihat"}
-              {otherRoomsOpen ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
-              )}
-            </span>
+            <div className="flex flex-col gap-0.5 md:flex-row md:items-center md:gap-2.5">
+              <span className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary">
+                Kamar lainnya
+              </span>
+              <span className="text-[13px] font-medium text-ink-secondary">
+                {summary.scheduledCount} terjadwal · {summary.vacantRooms} kosong
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <span className="hidden text-[13px] font-semibold text-ink-secondary md:inline">
+                {otherRoomsOpen ? "Tutup" : "Lihat semua"}
+              </span>
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-bg-page text-ink-primary"
+              >
+                {otherRoomsOpen ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </span>
+            </div>
           </button>
 
           {otherRoomsOpen ? (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {otherRooms.map((room) => (
-                <div
-                  key={room.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border-ledger bg-bg-card px-4 py-3 shadow-card"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-base font-semibold text-ink-primary">
-                      {room.code}
-                      {room.activeTenantName ? ` · ${room.activeTenantName}` : " · Kosong"}
-                    </p>
-                    <p className="text-sm text-ink-secondary">{room.dueDetailText}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <span
-                      className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${
-                        room.dueStatus === "PAID"
-                          ? "border border-[#c9dfd6] bg-brand-forest-soft text-brand-forest"
-                          : "border border-border-ledger bg-bg-surface text-ink-secondary"
-                      }`}
-                    >
-                      {room.dueLabel}
-                    </span>
-                    <p className="font-mono-num mt-1 text-sm font-semibold text-ink-primary">
-                      {formatRupiah(room.monthlyRent)}
-                    </p>
+            <div className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+              {otherRooms.map((room, index) => (
+                <div key={room.id}>
+                  {index > 0 ? (
+                    <div
+                      aria-hidden="true"
+                      className="mr-4 ml-[72px] h-px bg-border-ledger md:mr-5 md:ml-[76px]"
+                    />
+                  ) : null}
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 md:px-5">
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <span
+                        className={`font-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tracking-[0.02em] ${
+                          room.dueStatus === "PAID"
+                            ? "bg-brand-forest-soft text-brand-forest"
+                            : "bg-bg-page text-ink-secondary"
+                        }`}
+                      >
+                        {room.code}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-base font-semibold tracking-[-0.01em] text-ink-primary">
+                          {room.activeTenantName ?? "Kamar Kosong"}
+                        </p>
+                        <p className="text-[13px] font-medium text-ink-secondary">
+                          {room.dueDetailText} · {room.floorLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          room.dueStatus === "PAID"
+                            ? "bg-brand-forest-soft text-brand-forest"
+                            : "bg-bg-page text-ink-secondary"
+                        }`}
+                      >
+                        {room.dueLabel}
+                      </span>
+                      <p className="font-num mt-1 text-[15px] font-semibold text-ink-primary">
+                        {formatRupiah(room.monthlyRent)}
+                      </p>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -299,16 +495,14 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
       {/* Modal Pratinjau & Kirim Pesan Tagihan WA */}
       <Modal
         open={Boolean(waRoom)}
-        title={
-          waRoom ? `Kirim Tagihan WA — ${waRoom.code}` : "Kirim Tagihan WA"
-        }
+        title={waRoom ? `Kirim Tagihan WA — ${waRoom.code}` : "Kirim Tagihan WA"}
         onClose={() => setWaRoom(null)}
         footer={
           <>
             <button
               type="button"
               onClick={handleCopyWaMessage}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border-strong bg-bg-surface px-4 text-sm font-medium text-ink-primary hover:bg-border-ledger/60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-bg-page px-5 text-sm font-semibold text-ink-primary hover:bg-bg-surface"
             >
               <Copy className="h-4 w-4" />
               Salin Pesan
@@ -323,7 +517,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                   setWaRoom(null);
                   showToast(`Membuka WhatsApp untuk Kamar ${code}.`, "success");
                 }}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-forest px-5 text-sm font-semibold text-white hover:bg-brand-forest-hover"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-forest px-6 text-sm font-semibold text-white hover:bg-brand-forest-hover"
               >
                 <ExternalLink className="h-4 w-4" />
                 Buka WhatsApp
@@ -333,10 +527,8 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
         }
       >
         {waRoom ? (
-          <div className="space-y-3">
-            <div className="rounded-xl border border-border-ledger bg-bg-surface p-3.5 text-sm leading-relaxed whitespace-pre-line text-ink-primary">
-              {waMessage}
-            </div>
+          <div className="rounded-2xl bg-bg-page p-4 text-sm leading-relaxed whitespace-pre-line text-ink-primary">
+            {waMessage}
           </div>
         ) : null}
       </Modal>
@@ -352,11 +544,11 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
       >
         {payRoom ? (
           <div className="space-y-3">
-            <div className="rounded-lg border border-border-ledger bg-bg-page p-3.5">
-              <p className="text-[15px] font-medium text-ink-primary">
+            <div className="rounded-2xl bg-bg-page p-4">
+              <p className="text-[15px] font-semibold text-ink-primary">
                 Kamar {payRoom.code} · {payRoom.activeTenantName}
               </p>
-              <p className="font-mono-num mt-1 text-base font-semibold text-brand-forest">
+              <p className="font-num mt-1 text-lg font-bold tracking-[-0.015em] text-brand-forest">
                 {data.monthLabel} · {formatRupiah(payRoom.monthlyRent)}
               </p>
             </div>
@@ -371,56 +563,77 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
   );
 }
 
-interface PriorityRoomCardProps {
+interface OneUiRoomRowProps {
   room: DashboardRoomItem;
+  tier: "overdue" | "due_soon";
   disabled: boolean;
   onSendWa: () => void;
   onMarkPaid: () => void;
 }
 
-function PriorityRoomCard({
+function OneUiRoomRow({
   room,
+  tier,
   disabled,
   onSendWa,
   onMarkPaid,
-}: PriorityRoomCardProps) {
-  const isOverdue = room.dueStatus === "OVERDUE";
+}: OneUiRoomRowProps) {
+  const isOverdue = tier === "overdue";
+
+  const dueSubtitle = isOverdue
+    ? room.dueDetailText
+    : `${room.dueLabel.replace("Segera (", "").replace(")", "")} · ${room.dueDetailText}`;
 
   return (
-    <article
-      className={`rounded-xl border bg-bg-card p-3.5 shadow-card md:p-4 ${
-        isOverdue ? "border-status-danger-border" : "border-status-warning-border"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="font-display text-base font-semibold text-ink-primary">
-          {room.code} · {room.activeTenantName}
-        </h3>
+    <article className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-between md:gap-4 md:px-5 md:py-3.5">
+      {/* Left: Circular Room Badge + Tenant Info + Mobile Rent */}
+      <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-3.5">
         <span
-          className={`shrink-0 rounded-md border px-2 py-1 text-xs font-semibold ${
+          className={`font-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tracking-[0.02em] ${
             isOverdue
-              ? "border-status-danger-border bg-status-danger-bg text-status-danger"
-              : "border-status-warning-border bg-status-warning-bg text-status-warning"
+              ? "bg-status-danger-bg text-status-danger"
+              : "bg-status-warning-bg text-status-warning"
           }`}
         >
-          {room.dueLabel}
+          {room.code}
         </span>
-      </div>
 
-      <div className="mt-2.5 flex items-baseline justify-between gap-2">
-        <p className="text-sm text-ink-secondary">{room.dueDetailText}</p>
-        <p className="font-mono-num shrink-0 text-[17px] font-semibold text-ink-primary">
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-semibold tracking-[-0.01em] text-ink-primary">
+            {room.activeTenantName}
+          </h3>
+          <p
+            className={`truncate text-[13px] font-medium ${
+              isOverdue ? "text-status-danger" : "text-status-warning"
+            }`}
+          >
+            <span>{dueSubtitle}</span>
+            <span className="hidden lg:inline"> · {room.floorLabel}</span>
+          </p>
+        </div>
+
+        <p className="font-num shrink-0 text-base font-semibold tracking-[-0.015em] text-ink-primary md:hidden">
           {formatRupiah(room.monthlyRent)}
         </p>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      {/* Desktop Aligned Vertical Rupiah Column */}
+      <p className="font-num hidden w-31 shrink-0 text-right text-[17px] font-semibold tracking-[-0.015em] text-ink-primary md:block">
+        {formatRupiah(room.monthlyRent)}
+      </p>
+
+      {/* One UI 8 Full-Pill Action Buttons */}
+      <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0 md:items-center">
         <button
           type="button"
           onClick={onSendWa}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-brand-forest-border bg-brand-forest-soft px-3 text-sm font-semibold text-brand-forest transition-colors hover:bg-brand-forest hover:text-white"
+          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors md:w-29 ${
+            isOverdue
+              ? "bg-brand-forest-soft text-brand-forest hover:bg-brand-forest hover:text-white"
+              : "bg-bg-page text-ink-primary hover:bg-bg-surface"
+          }`}
         >
-          <Send className="h-4 w-4 shrink-0" />
+          <Send className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
           <span>Kirim WA</span>
         </button>
 
@@ -428,9 +641,14 @@ function PriorityRoomCard({
           type="button"
           disabled={disabled}
           onClick={onMarkPaid}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-forest px-3 text-sm font-semibold text-white transition-colors hover:bg-brand-forest-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 md:w-35.5 ${
+            isOverdue
+              ? "bg-brand-forest text-white hover:bg-brand-forest-hover"
+              : "border border-brand-forest bg-bg-card text-brand-forest hover:bg-brand-forest-soft"
+          }`}
         >
-          Catat Lunas
+          {isOverdue ? <Check className="h-4 w-4 shrink-0" strokeWidth={2} /> : null}
+          <span>Catat Lunas</span>
         </button>
       </div>
     </article>

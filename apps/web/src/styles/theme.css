@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  /* Latar & Permukaan */
-  --color-bg-page: #faf9f6;
-  --color-bg-surface: #f2efe9;
+  /* Latar & Permukaan (One UI 8 Warm Stone Canvas + Squircle Sheets) */
+  --color-bg-page: #f2efe9;
+  --color-bg-surface: #eae5dc;
   --color-bg-card: #ffffff;
   --color-bg-dark: #141210;
-  --color-bg-dark-elevated: #1e1b18;
+  --color-bg-dark-elevated: #231f1b;
 
   /* Teks */
   --color-ink-primary: #181614;
@@ -30,23 +30,28 @@
   --color-accent-bronze: #9a7648;
   --color-accent-champagne: #dec08f;
 
-  /* Garis & Batas */
-  --color-border-ledger: #e3dfd6;
-  --color-border-strong: #cfc8bc;
+  /* Garis & Inset Divider */
+  --color-border-ledger: #ede9e1;
+  --color-border-strong: #d8d1c5;
 
-  /* Tipografi */
-  --font-display: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Tipografi v3 (One UI 8 — Outfit + Plus Jakarta Sans) */
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-num: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Radius */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  /* Radius One UI 8 */
+  --radius-sm: 0.75rem;
+  --radius-md: 1.25rem;
+  --radius-tile: 1.5rem;
+  --radius-card: 1.625rem;
+  --radius-hero: 1.75rem;
+  --radius-pill: 9999px;
 
-  /* Bayangan */
-  --shadow-card: 0 1px 2px rgba(20, 18, 16, 0.04), 0 8px 24px -12px rgba(20, 18, 16, 0.07);
-  --shadow-modal: 0 8px 24px rgba(20, 18, 16, 0.14), 0 24px 48px -18px rgba(20, 18, 16, 0.22);
+  /* Bayangan Berlapis Lembut One UI 8 */
+  --shadow-card: 0 2px 6px rgba(20, 18, 16, 0.03), 0 8px 20px -10px rgba(20, 18, 16, 0.08);
+  --shadow-hero: 0 10px 28px -8px rgba(20, 18, 16, 0.24);
+  --shadow-floating-nav: 0 10px 28px -4px rgba(20, 18, 16, 0.16), 0 2px 6px rgba(20, 18, 16, 0.06);
+  --shadow-modal: 0 12px 32px rgba(20, 18, 16, 0.16), 0 28px 56px -18px rgba(20, 18, 16, 0.24);
 }
 
 @layer base {
@@ -85,13 +90,25 @@
   font-family: var(--font-display);
 }
 
-.font-mono-num {
-  font-family: var(--font-mono);
+.font-num {
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
+}
+
+.bg-hero-ledger {
+  background: linear-gradient(145deg, #231f1b 0%, #141210 100%);
 }
 
 .shadow-card {
   box-shadow: var(--shadow-card);
+}
+
+.shadow-hero {
+  box-shadow: var(--shadow-hero);
+}
+
+.shadow-floating-nav {
+  box-shadow: var(--shadow-floating-nav);
 }
 
 .shadow-modal {

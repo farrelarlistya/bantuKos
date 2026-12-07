@@ -22,10 +22,10 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const TONE_ACCENT: Record<ToastTone, string> = {
-  success: "bg-brand-forest",
+  success: "bg-[#8cd1b5]",
   info: "bg-accent-champagne",
   warning: "bg-accent-bronze",
-  danger: "bg-status-danger",
+  danger: "bg-[#f28b6b]",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -52,18 +52,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed inset-x-4 bottom-22 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-6 md:bottom-6 md:items-end"
+        className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-6 md:bottom-6 md:items-end"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-xl bg-bg-dark px-3.5 py-3 text-sm font-medium text-ink-on-dark shadow-modal"
+            className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-full bg-bg-dark py-3 pr-3 pl-4 text-sm font-medium tracking-[0.01em] text-ink-on-dark shadow-modal"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className={`h-6 w-1 shrink-0 rounded-full ${TONE_ACCENT[toast.tone]}`}
+                className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_ACCENT[toast.tone]}`}
               />
               <span>{toast.message}</span>
             </div>
@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Tutup notifikasi"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-on-dark/75 hover:bg-white/10 hover:text-ink-on-dark"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-on-dark/75 hover:bg-white/10 hover:text-ink-on-dark"
             >
               <X className="h-4 w-4" />
             </button>
