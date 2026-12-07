@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  role        String   @default("OWNER") // OWNER | ADMIN
+  name        String
+  whatsapp    String   @unique
+  email       String   @unique
+  pinHash     String
+  pinSalt     String
+  plan        String   @default("annual") // monthly | semiannual | annual
+  activeUntil DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  kosProfile         KosProfile?
+  magicTokens        MagicToken[]
+  createdPayments    RentPayment[]       @relation("PaymentCreator")
+  createdLedgerRows  CashLedgerEntry[]   @relation("LedgerCreator")
+  subscriptionOrders SubscriptionOrder[]
+}
+
+model MagicToken {
+  token     String    @id
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model KosProfile {
+  id           String   @id @default(cuid())
+  ownerId      String   @unique
+  name         String
+  address      String
+  utilityModel String   @default("TOKEN_MANDIRI") // TOKEN_MANDIRI | MASUK_SEWA
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  rooms         Room[]
+  rentPayments  RentPayment[]
+  ledgerEntries CashLedgerEntry[]
+}
+
+model Room {
+  id                   String    @id @default(cuid())
+  kosId                String
+  code                 String
+  floorLabel           String
+  monthlyRent          Int
+  dueDay               Int
+  status               String    @default("OCCUPIED") // OCCUPIED | VACANT
+  activeTenantName     String?
+  activeTenantWhatsapp String?
+  moveInDate           DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  kos             KosProfile      @relation(fields: [kosId], references: [id], onDelete: Cascade)
+  tenantHistories TenantHistory[]
+  rentPayments    RentPayment[]
+
+  @@unique([kosId, code])
+}
+
+model TenantHistory {
+  id             String    @id @default(cuid())
+  roomId         String
+  tenantName     String
+  tenantWhatsapp String
+  monthlyRent    Int
+  moveInDate     DateTime
+  moveOutDate    DateTime?
+  note           String?
+  createdAt      DateTime  @default(now())
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model RentPayment {
+  id                     String    @id @default(cuid())
+  kosId                  String
+  roomId                 String
+  receiptCode            String    @unique
+  billingPeriod          String
+  tenantNameSnapshot     String
+  tenantWhatsappSnapshot String
+  roomCodeSnapshot       String
+  amount                 Int
+  status                 String    @default("PAID") // PAID | VOIDED
+  paidAt                 DateTime
+  voidedAt               DateTime?
+  voidReason             String?
+  createdByUserId        String
+  createdAt              DateTime  @default(now())
+
+  kos           KosProfile        @relation(fields: [kosId], references: [id], onDelete: Cascade)
+  room          Room              @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdByUser User              @relation("PaymentCreator", fields: [createdByUserId], references: [id])
+  ledgerEntries CashLedgerEntry[]
+
+  @@index([roomId, billingPeriod, status])
+  @@index([kosId, billingPeriod])
+}
+
+model CashLedgerEntry {
+  id               String   @id @default(cuid())
+  kosId            String
+  type             String // INCOME | EXPENSE
+  category         String // SEWA_KAMAR | SERVIS_PERBAIKAN | LISTRIK_UMUM | KEBERSIHAN_SAMPAH | LAINNYA | KOREKSI_BATAL
+  amount           Int
+  direction        String // IN | OUT
+  description      String
+  entryDate        DateTime
+  relatedPaymentId String?
+  reversesEntryId  String?  @unique
+  createdByUserId  String
+  createdAt        DateTime @default(now())
+
+  kos            KosProfile       @relation(fields: [kosId], references: [id], onDelete: Cascade)
+  relatedPayment RentPayment?     @relation(fields: [relatedPaymentId], references: [id])
+  reversesEntry  CashLedgerEntry? @relation("LedgerReversal", fields: [reversesEntryId], references: [id])
+  reversedBy     CashLedgerEntry? @relation("LedgerReversal")
+  createdByUser  User             @relation("LedgerCreator", fields: [createdByUserId], references: [id])
+
+  @@index([kosId, entryDate])
+}
+
+model SubscriptionOrder {
+  id          String    @id @default(cuid())
+  userId      String
+  plan        String // monthly | semiannual | annual
+  amount      Int
+  status      String    @default("PENDING") // PENDING | PAID
+  provider    String    @default("SIMULATION") // SIMULATION | MAYAR
+  externalRef String?
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SystemClockState {
+  id         Int      @id @default(1)
+  offsetDays Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
