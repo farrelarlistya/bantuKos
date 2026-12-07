@@ -4,7 +4,9 @@ Seluruh aset visual pada PWA BantuKos bersifat lokal, ringan, dan bebas lisensi 
 
 | Aset | Lokasi | Sumber & Lisensi |
 | :--- | :--- | :--- |
-| Ikon aplikasi PWA (`BK` wordmark) | `apps/web/public/icons/icon.svg`, `icon-192.png`, `icon-512.png` | Dibuat internal khusus proyek BantuKos dengan palet resmi `#1E4D3B` dan `#FAF9F6`. |
+| Logo bulat merek (`bK`) | `apps/web/public/brand/bantukos-mark.png` | Aset resmi pemilik proyek BantuKos. |
+| Wordmark teks (`bantuKos`) | `apps/web/public/brand/bantukos-wordmark.png` | Aset resmi pemilik proyek BantuKos. |
+| Ikon aplikasi PWA (`192px` & `512px`) | `apps/web/public/icons/icon-192.png`, `icon-512.png` | Disesuaikan langsung dari `bantukos-mark.png`. |
 | Ikon antarmuka UI | Paket `lucide-react` | Lucide Icons (ISC License). |
-| Tipografi (`Instrument Sans`, `DM Sans`, `IBM Plex Mono`) | Google Fonts (`apps/web/index.html`) | SIL Open Font License (OFL). |
-| Desain layar & sistem komponen M1 | `bantuKos.figcraft` (lokal, di luar repositori publik via `.gitignore`) | Dibuat di FigCraft sesuai `docs/desain/design.md`. |
+| Tipografi (`Outfit`, `Plus Jakarta Sans`) | Google Fonts (`apps/web/index.html`) | SIL Open Font License (OFL). |
+| Desain layar & sistem komponen M1 (v1–v3 One UI 8) | `bantuKos.figcraft` (lokal, di luar repositori publik via `.gitignore`) | Dibuat di FigCraft sesuai `docs/desain/design.md`. |
