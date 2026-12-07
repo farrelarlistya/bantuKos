@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Build & cache artifacts
+dist/
+build/
+coverage/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Local database & runtime storage
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+prisma/*.db
+prisma/*.db-*
+apps/api/prisma/*.db
+apps/api/prisma/*.db-*
+.data/
+storage/
+
+# Instruksi lokal & file desain mentah
+AGENTS.md
+*.figcraft
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+pnpm-debug.log*
