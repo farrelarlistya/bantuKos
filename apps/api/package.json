@@ -12,7 +12,8 @@
     "db:push": "prisma db push",
     "demo:reset": "tsx src/seed/resetDemo.ts",
     "verify:m2": "tsx src/scripts/verify-m2.ts",
-    "verify:m3": "tsx src/scripts/verify-m3.ts"
+    "verify:m3": "tsx src/scripts/verify-m3.ts",
+    "verify:m4": "tsx src/scripts/verify-m4.ts"
   },
   "dependencies": {
     "@bantukos/shared": "*",

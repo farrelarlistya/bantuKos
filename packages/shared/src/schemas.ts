@@ -509,3 +509,228 @@ export const CreateExpenseResponseSchema = z.object({
 });
 
 export type CreateExpenseResponse = z.infer<typeof CreateExpenseResponseSchema>;
+
+// ==========================================
+// Kontrak M4: Koreksi Kas, Perpanjangan Paket, Admin, & /dev
+// ==========================================
+
+export const VoidReasonSchema = z
+  .string()
+  .trim()
+  .min(3, "Tuliskan alasan pembatalan minimal 3 karakter.")
+  .max(160, "Alasan pembatalan maksimal 160 karakter.");
+
+export const VoidCashEntryRequestSchema = z.object({
+  reason: VoidReasonSchema,
+});
+
+export type VoidCashEntryRequest = z.infer<typeof VoidCashEntryRequestSchema>;
+
+export const VoidCashEntryResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  reversalEntry: CashLedgerEntryItemSchema,
+  voidedReceiptCode: z.string().nullable(),
+});
+
+export type VoidCashEntryResponse = z.infer<typeof VoidCashEntryResponseSchema>;
+
+export const VoidReceiptRequestSchema = z.object({
+  reason: VoidReasonSchema,
+});
+
+export type VoidReceiptRequest = z.infer<typeof VoidReceiptRequestSchema>;
+
+export const VoidReceiptResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  receipt: ReceiptDetailSchema,
+  reversalEntry: CashLedgerEntryItemSchema,
+});
+
+export type VoidReceiptResponse = z.infer<typeof VoidReceiptResponseSchema>;
+
+export const SubscriptionOrderItemSchema = z.object({
+  id: z.string(),
+  plan: PlanCodeSchema,
+  amount: z.number().int(),
+  status: z.enum(["PENDING", "PAID"]),
+  provider: z.string(),
+  externalRef: z.string().nullable(),
+  note: z.string().nullable(),
+  paidAtIso: z.string().nullable(),
+  createdAtIso: z.string(),
+});
+
+export type SubscriptionOrderItem = z.infer<typeof SubscriptionOrderItemSchema>;
+
+export const SubscriptionStatusResponseSchema = z.object({
+  plan: PlanCodeSchema,
+  activeUntilIso: z.string(),
+  state: SubscriptionStateSchema,
+  daysRemaining: z.number().int(),
+  isReadOnly: z.boolean(),
+  providerMode: z.enum(["SIMULATION", "MAYAR"]),
+  orders: z.array(SubscriptionOrderItemSchema),
+});
+
+export type SubscriptionStatusResponse = z.infer<typeof SubscriptionStatusResponseSchema>;
+
+export const RenewSubscriptionRequestSchema = z.object({
+  plan: PlanCodeSchema,
+});
+
+export type RenewSubscriptionRequest = z.infer<typeof RenewSubscriptionRequestSchema>;
+
+export const RenewSubscriptionResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  subscription: z.object({
+    plan: PlanCodeSchema,
+    activeUntilIso: z.string(),
+    state: SubscriptionStateSchema,
+    daysRemaining: z.number().int(),
+    isReadOnly: z.boolean(),
+  }),
+  order: SubscriptionOrderItemSchema,
+});
+
+export type RenewSubscriptionResponse = z.infer<typeof RenewSubscriptionResponseSchema>;
+
+export const AdminOwnerItemSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  whatsapp: z.string(),
+  email: z.string(),
+  hasPin: z.boolean(),
+  plan: PlanCodeSchema,
+  activeUntilIso: z.string(),
+  subscriptionState: SubscriptionStateSchema,
+  daysRemaining: z.number().int(),
+  isReadOnly: z.boolean(),
+  kosName: z.string().nullable(),
+  kosAddress: z.string().nullable(),
+  roomsCount: z.number().int(),
+  createdAtIso: z.string(),
+});
+
+export type AdminOwnerItem = z.infer<typeof AdminOwnerItemSchema>;
+
+export const AdminOwnersResponseSchema = z.object({
+  ok: z.literal(true),
+  serverDateIso: z.string(),
+  demoMode: z.boolean(),
+  admin: z.object({
+    name: z.string(),
+    whatsapp: z.string(),
+  }),
+  summary: z.object({
+    totalOwners: z.number().int(),
+    activeOwners: z.number().int(),
+    expiringSoonOwners: z.number().int(),
+    expiredOwners: z.number().int(),
+  }),
+  owners: z.array(AdminOwnerItemSchema),
+});
+
+export type AdminOwnersResponse = z.infer<typeof AdminOwnersResponseSchema>;
+
+export const AdminResetPinRequestSchema = z.object({
+  newPin: PinSchema,
+});
+
+export type AdminResetPinRequest = z.infer<typeof AdminResetPinRequestSchema>;
+
+export const AdminResetPinResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+});
+
+export type AdminResetPinResponse = z.infer<typeof AdminResetPinResponseSchema>;
+
+export const AdminExtendSubscriptionRequestSchema = z.object({
+  plan: PlanCodeSchema,
+  note: z
+    .string()
+    .trim()
+    .max(120, "Catatan admin maksimal 120 karakter.")
+    .optional(),
+});
+
+export type AdminExtendSubscriptionRequest = z.infer<
+  typeof AdminExtendSubscriptionRequestSchema
+>;
+
+export const AdminExtendSubscriptionResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  owner: AdminOwnerItemSchema,
+});
+
+export type AdminExtendSubscriptionResponse = z.infer<
+  typeof AdminExtendSubscriptionResponseSchema
+>;
+
+export const SimulatedEmailRecordSchema = z.object({
+  id: z.string(),
+  purpose: MagicTokenPurposeSchema,
+  to: z.string(),
+  recipientName: z.string(),
+  subject: z.string(),
+  actionUrl: z.string(),
+  sentAtIso: z.string(),
+});
+
+export type SimulatedEmailRecordDto = z.infer<typeof SimulatedEmailRecordSchema>;
+
+export const DevStateResponseSchema = z.object({
+  demoMode: z.literal(true),
+  serverDateIso: z.string(),
+  offsetDays: z.number().int(),
+  billingPeriod: BillingPeriodSchema,
+  monthLabel: z.string(),
+  stats: z.object({
+    ownersCount: z.number().int(),
+    roomsCount: z.number().int(),
+    paymentsCount: z.number().int(),
+    ledgerCount: z.number().int(),
+  }),
+  targetOwner: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      whatsapp: z.string(),
+      email: z.string(),
+      plan: PlanCodeSchema,
+      activeUntilIso: z.string(),
+      subscriptionState: SubscriptionStateSchema,
+      daysRemaining: z.number().int(),
+      isReadOnly: z.boolean(),
+    })
+    .nullable(),
+  recentEmails: z.array(SimulatedEmailRecordSchema),
+});
+
+export type DevStateResponse = z.infer<typeof DevStateResponseSchema>;
+
+export const DevShiftClockRequestSchema = z.object({
+  deltaDays: z
+    .number()
+    .int("Jumlah hari geser harus berupa angka bulat.")
+    .min(-365, "Geser tanggal maksimal -365 hari.")
+    .max(730, "Geser tanggal maksimal +730 hari."),
+});
+
+export type DevShiftClockRequest = z.infer<typeof DevShiftClockRequestSchema>;
+
+export const DevResetDemoResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  roomsCount: z.number().int(),
+  paymentsCount: z.number().int(),
+  ledgerCount: z.number().int(),
+  demoDateIso: z.string(),
+  elapsedMs: z.number().int(),
+});
+
+export type DevResetDemoResponse = z.infer<typeof DevResetDemoResponseSchema>;

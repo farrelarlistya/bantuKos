@@ -19,6 +19,7 @@ import {
   SkeletonBlock,
   useToast,
 } from "../components/ui";
+import { ReadOnlyBanner } from "../components/ReadOnlyBanner";
 import { RoomFormModal } from "../components/RoomFormModal";
 import { createRoom, fetchRooms } from "../lib/api";
 
@@ -115,6 +116,8 @@ export function KamarListPage({ onRoomsChanged }: KamarListPageProps) {
           Tambah Kamar
         </button>
       </header>
+
+      {data?.isReadOnly ? <ReadOnlyBanner /> : null}
 
       {/* Bilah Pencarian & Filter Chip Satu Baris */}
       <section aria-label="Pencarian dan saringan kamar" className="space-y-3">

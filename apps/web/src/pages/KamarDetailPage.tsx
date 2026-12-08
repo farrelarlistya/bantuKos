@@ -7,6 +7,7 @@ import {
   formatMonthYearId,
   formatRupiah,
   formatWhatsappLocal,
+  VoidReceiptRequestSchema,
   type ReceiptDetail,
   type RoomDetailResponse,
   type RoomOccupancyStatus,
@@ -35,6 +36,7 @@ import {
   SkeletonBlock,
   useToast,
 } from "../components/ui";
+import { ReadOnlyBanner } from "../components/ReadOnlyBanner";
 import { ReceiptActionModal } from "../components/ReceiptActionModal";
 import { RoomFormModal } from "../components/RoomFormModal";
 import {
@@ -44,6 +46,7 @@ import {
   moveOutTenant,
   recordRoomPayment,
   updateRoom,
+  voidReceipt,
 } from "../lib/api";
 
 export interface KamarDetailPageProps {
@@ -73,6 +76,12 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
   const [activeReceipt, setActiveReceipt] = useState<ReceiptDetail | null>(null);
   const [receiptJustRecorded, setReceiptJustRecorded] = useState(false);
   const [openingReceiptCode, setOpeningReceiptCode] = useState<string | null>(null);
+
+  // Pembatalan kuitansi salah catat (FR-12)
+  const [voidTarget, setVoidTarget] = useState<ReceiptDetail | null>(null);
+  const [voidReason, setVoidReason] = useState("");
+  const [voidReasonError, setVoidReasonError] = useState<string | undefined>(undefined);
+  const [voidLoading, setVoidLoading] = useState(false);
 
   // Rincian sekunder tertutup secara bawaan (standar-ui.md)
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -181,6 +190,45 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
       );
     } finally {
       setOpeningReceiptCode(null);
+    }
+  };
+
+  const handleRequestVoidReceipt = (receipt: ReceiptDetail) => {
+    setActiveReceipt(null);
+    setVoidTarget(receipt);
+    setVoidReason("");
+    setVoidReasonError(undefined);
+  };
+
+  const handleConfirmVoidReceipt = async () => {
+    if (!voidTarget) return;
+    const parsed = VoidReceiptRequestSchema.safeParse({ reason: voidReason });
+    if (!parsed.success) {
+      setVoidReasonError(
+        parsed.error.issues[0]?.message ?? "Tuliskan alasan pembatalan minimal 3 karakter."
+      );
+      return;
+    }
+
+    setVoidLoading(true);
+    try {
+      const res = await voidReceipt(voidTarget.receiptCode, parsed.data.reason);
+      setVoidTarget(null);
+      setVoidReason("");
+      setVoidReasonError(undefined);
+      setReceiptsOpen(true);
+      showToast(res.message, "success");
+      await loadDetail(true);
+      onRoomsChanged?.();
+    } catch (err) {
+      showToast(
+        err instanceof ApiError
+          ? err.message
+          : "Gagal membatalkan catatan kuitansi.",
+        "warning"
+      );
+    } finally {
+      setVoidLoading(false);
     }
   };
 
@@ -302,6 +350,8 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
           {room.dueDetailText}
         </span>
       </div>
+
+      {isReadOnly ? <ReadOnlyBanner /> : null}
 
       {/* Baris Bento Utama: Identitas & Penghuni (Kiri) + Sewa & Aksi (Kanan) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -762,8 +812,66 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
       <ReceiptActionModal
         receipt={activeReceipt}
         justRecorded={receiptJustRecorded}
+        canVoid={!isReadOnly}
+        onRequestVoid={handleRequestVoidReceipt}
         onClose={() => setActiveReceipt(null)}
       />
+
+      {/* ConfirmDialog Batalkan Kuitansi Salah Catat (FR-12) */}
+      <ConfirmDialog
+        open={Boolean(voidTarget)}
+        title="Batalkan Catatan Pembayaran?"
+        confirmLabel="Ya, Batalkan Catatan"
+        cancelLabel="Kembali"
+        tone="danger"
+        loading={voidLoading}
+        onConfirm={() => void handleConfirmVoidReceipt()}
+        onClose={() => setVoidTarget(null)}
+      >
+        {voidTarget ? (
+          <div className="space-y-3">
+            <div className="rounded-2xl bg-status-danger-bg p-4 ring-1 ring-status-danger-border">
+              <p className="font-num text-sm font-bold text-status-danger">
+                {voidTarget.receiptCode} · {voidTarget.monthLabel}
+              </p>
+              <p className="mt-0.5 text-[15px] font-semibold text-ink-primary">
+                Kamar {voidTarget.roomCode} · {voidTarget.tenantName}
+              </p>
+              <p className="font-num mt-1 text-base font-bold text-ink-primary">
+                {formatRupiah(voidTarget.amount)}
+              </p>
+            </div>
+
+            <p className="text-sm text-ink-secondary">
+              Catatan lama tetap tersimpan di Buku Kas Kos. Sistem akan membuat catatan
+              koreksi pembalik, menandai kuitansi <strong>DIBATALKAN</strong>, dan
+              mengembalikan status kamar ke belum lunas.
+            </p>
+
+            <Field
+              label="Alasan Pembatalan"
+              hint="Contoh: Salah pilih kamar atau nominal transfer belum masuk"
+              error={voidReasonError}
+            >
+              {(props) => (
+                <input
+                  {...props}
+                  type="text"
+                  required
+                  maxLength={160}
+                  placeholder="Tuliskan alasan singkat"
+                  value={voidReason}
+                  onChange={(e) => {
+                    setVoidReason(e.target.value);
+                    if (voidReasonError) setVoidReasonError(undefined);
+                  }}
+                  className="min-h-11 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base text-ink-primary"
+                />
+              )}
+            </Field>
+          </div>
+        ) : null}
+      </ConfirmDialog>
     </div>
   );
 }

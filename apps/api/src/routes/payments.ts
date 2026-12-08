@@ -7,11 +7,17 @@ import {
   ReceiptDetailSchema,
   RecordRentPaymentRequestSchema,
   RecordRentPaymentResponseSchema,
+  VoidReceiptRequestSchema,
+  VoidReceiptResponseSchema,
 } from "@bantukos/shared";
 import { requireOwnerWithKos } from "../lib/authGuard.js";
 import { prisma } from "../lib/prisma.js";
 import { parseBody } from "../lib/validation.js";
 import { generateReceiptPdfBuffer } from "../services/receiptPdfService.js";
+import {
+  VoidDomainError,
+  voidRentPaymentByReceiptCode,
+} from "../services/voidLedgerService.js";
 
 function buildPublicWebBaseUrl(request: FastifyRequest): string {
   const configured = process.env.PUBLIC_WEB_URL?.trim();
@@ -428,6 +434,44 @@ export async function registerPaymentRoutes(app: FastifyInstance): Promise<void>
         )
         .header("Cache-Control", "no-store")
         .send(pdfBuffer);
+    }
+  );
+
+  // 6. Batalkan kuitansi pembayaran sewa salah catat (koreksi append-only, FR-12)
+  app.post<{ Params: { code: string } }>(
+    "/api/receipts/:code/void",
+    async (request, reply) => {
+      const ctx = await requireOwnerWithKos(request, reply, {
+        requireWriteAccess: true,
+      });
+      if (!ctx) return;
+
+      const body = parseBody(VoidReceiptRequestSchema, request.body, reply);
+      if (!body) return;
+
+      try {
+        const result = await voidRentPaymentByReceiptCode({
+          kosId: ctx.kosId,
+          receiptCode: request.params.code,
+          userId: ctx.user.id,
+          reason: body.reason,
+          now: ctx.serverNow,
+        });
+
+        const payload = VoidReceiptResponseSchema.parse({
+          ok: true,
+          message: result.message,
+          receipt: result.receipt,
+          reversalEntry: result.reversalEntry,
+        });
+
+        return reply.status(201).send(payload);
+      } catch (err) {
+        if (err instanceof VoidDomainError) {
+          return reply.status(err.statusCode).send({ error: err.message });
+        }
+        throw err;
+      }
     }
   );
 }

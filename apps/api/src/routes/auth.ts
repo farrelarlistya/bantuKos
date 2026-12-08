@@ -16,7 +16,6 @@ import {
 import {
   loadAuthUserById,
   requireAuth,
-  requireRole,
 } from "../lib/authGuard.js";
 import { hashPin, verifyPin } from "../lib/pin.js";
 import { prisma } from "../lib/prisma.js";
@@ -487,26 +486,6 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
     }
     return reply.send({
       emails: emailAdapter.getRecentSimulatedEmails(),
-    });
-  });
-
-  // 10. Endpoint proteksi peran Admin (pembuktian NFR-02 di M2; panel penuh di M4)
-  app.get("/api/admin/overview", async (request, reply) => {
-    const ctx = await requireRole(request, reply, ["ADMIN"]);
-    if (!ctx) return;
-
-    const ownerCount = await prisma.user.count({
-      where: { role: "OWNER" },
-    });
-
-    return reply.send({
-      ok: true,
-      admin: {
-        name: ctx.user.name,
-        whatsapp: ctx.user.whatsapp,
-      },
-      ownerCount,
-      serverDateIso: ctx.serverNow.toISOString(),
     });
   });
 }

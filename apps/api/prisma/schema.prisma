@@ -145,7 +145,7 @@ model SubscriptionOrder {
   plan        String // monthly | semiannual | annual
   amount      Int
   status      String    @default("PENDING") // PENDING | PAID
-  provider    String    @default("SIMULATION") // SIMULATION | MAYAR
+  provider    String    @default("SIMULATION") // SIMULATION | MAYAR | ADMIN_MANUAL
   externalRef String?
   paidAt      DateTime?
   createdAt   DateTime  @default(now())

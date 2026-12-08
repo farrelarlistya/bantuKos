@@ -8,6 +8,8 @@ import {
   formatMonthYearId,
   formatShortMonthYearId,
   getBillingPeriod,
+  VoidCashEntryRequestSchema,
+  VoidCashEntryResponseSchema,
   type CashCategory,
   type CashEntryDirection,
   type CashEntryType,
@@ -15,6 +17,10 @@ import {
 import { requireOwnerWithKos } from "../lib/authGuard.js";
 import { prisma } from "../lib/prisma.js";
 import { parseBody } from "../lib/validation.js";
+import {
+  voidCashLedgerEntry,
+  VoidDomainError,
+} from "../services/voidLedgerService.js";
 
 function parseMonthRange(billingPeriod: string): { start: Date; end: Date } {
   const [yearStr, monthStr] = billingPeriod.split("-");
@@ -173,4 +179,42 @@ export async function registerCashRoutes(app: FastifyInstance): Promise<void> {
 
     return reply.status(201).send(payload);
   });
+
+  // 3. Pembatalan salah catat (koreksi append-only, FR-12, NFR-01)
+  app.post<{ Params: { id: string } }>(
+    "/api/cash/entries/:id/void",
+    async (request, reply) => {
+      const ctx = await requireOwnerWithKos(request, reply, {
+        requireWriteAccess: true,
+      });
+      if (!ctx) return;
+
+      const body = parseBody(VoidCashEntryRequestSchema, request.body, reply);
+      if (!body) return;
+
+      try {
+        const result = await voidCashLedgerEntry({
+          kosId: ctx.kosId,
+          entryId: request.params.id,
+          userId: ctx.user.id,
+          reason: body.reason,
+          now: ctx.serverNow,
+        });
+
+        const payload = VoidCashEntryResponseSchema.parse({
+          ok: true,
+          message: result.message,
+          reversalEntry: result.reversalEntry,
+          voidedReceiptCode: result.voidedReceiptCode,
+        });
+
+        return reply.status(201).send(payload);
+      } catch (err) {
+        if (err instanceof VoidDomainError) {
+          return reply.status(err.statusCode).send({ error: err.message });
+        }
+        throw err;
+      }
+    }
+  );
 }

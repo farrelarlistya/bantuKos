@@ -1,3 +1,5 @@
+import { addDays } from "./date.js";
+
 export type PlanCode = "monthly" | "semiannual" | "annual";
 
 export interface SubscriptionPlanSpec {
@@ -65,4 +67,43 @@ export function evaluateSubscriptionStatus(
     daysRemaining,
     isReadOnly: false,
   };
+}
+
+/**
+ * Menghitung tanggal activeUntil baru saat perpanjangan paket (FR-13 & FR-14).
+ * Jika paket masih aktif, durasi ditambahkan setelah activeUntil saat ini;
+ * jika sudah berakhir, durasi dihitung mulai dari tanggal server sekarang (ClockService).
+ */
+export function calculateExtendedActiveUntil(
+  currentActiveUntil: Date,
+  now: Date,
+  plan: PlanCode
+): Date {
+  const durationDays = SUBSCRIPTION_PLANS[plan].durationDays;
+  const baseDate =
+    currentActiveUntil.getTime() > now.getTime() ? currentActiveUntil : now;
+  return addDays(baseDate, durationDays);
+}
+
+const PLAN_RANK: Record<PlanCode, number> = {
+  monthly: 1,
+  semiannual: 2,
+  annual: 3,
+};
+
+/**
+ * Menentukan kode paket tersimpan setelah penambahan masa aktif (Opsi A).
+ * Jika masa paket sudah berakhir, kode paket mengikuti paket baru yang diaktifkan.
+ * Jika akun masih aktif, kode paket tidak pernah diturunkan ke durasi lebih pendek.
+ */
+export function resolveEffectivePlan(
+  currentPlan: PlanCode,
+  currentActiveUntil: Date,
+  now: Date,
+  addedPlan: PlanCode
+): PlanCode {
+  if (currentActiveUntil.getTime() <= now.getTime()) {
+    return addedPlan;
+  }
+  return PLAN_RANK[addedPlan] >= PLAN_RANK[currentPlan] ? addedPlan : currentPlan;
 }

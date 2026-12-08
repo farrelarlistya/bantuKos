@@ -302,6 +302,14 @@ export function MasukPage() {
                   <Sparkles className="h-4 w-4" />
                   Simulasi Bayar Lunas LandingPage
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/dev")}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-bg-page px-4 text-sm font-semibold text-ink-primary hover:bg-bg-surface"
+                >
+                  Buka Panel Kontrol Demo (/dev)
+                </button>
               </div>
             ) : null}
           </section>

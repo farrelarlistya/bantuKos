@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  AdminExtendSubscriptionRequestSchema,
+  AdminResetPinRequestSchema,
   BillingPeriodSchema,
   buildReceiptShareMessage,
   buildReceiptShareWaUrl,
   buildRentReminderMessage,
   buildRentReminderWaUrl,
   calculateCashSummary,
+  calculateExtendedActiveUntil,
   calculateRoomDueStatus,
   ChangePinRequestSchema,
   CompleteActivationRequestSchema,
   CreateExpenseRequestSchema,
+  DevShiftClockRequestSchema,
   evaluateSubscriptionStatus,
   formatIsoDateInput,
   formatMonthYearId,
@@ -20,11 +24,14 @@ import {
   normalizeWhatsapp,
   PinSchema,
   RecordRentPaymentRequestSchema,
+  RenewSubscriptionRequestSchema,
+  resolveEffectivePlan,
   RoomMutationInputSchema,
   shiftBillingPeriod,
   SimulateLandingPaymentRequestSchema,
   sortRoomsByPriority,
   UpdateKosProfileRequestSchema,
+  VoidCashEntryRequestSchema,
   WhatsappSchema,
 } from "../src/index.js";
 
@@ -368,5 +375,67 @@ describe("M3 receipt WA share, billing period shift, and expense schemas", () =>
         description: "Ada desimal",
       }).success
     ).toBe(false);
+  });
+});
+
+describe("M4 void reversal, subscription renewal, admin, and dev schemas", () => {
+  it("reverses both rent income and expense accurately in append-only cash summary", () => {
+    const summary = calculateCashSummary([
+      { type: "INCOME", direction: "IN", amount: 1150000 },
+      { type: "EXPENSE", direction: "OUT", amount: 150000 },
+      { type: "EXPENSE", direction: "IN", amount: 150000, reversesEntryId: "exp-1" },
+    ]);
+    expect(summary).toEqual({
+      rentIncome: 1150000,
+      totalExpense: 0,
+      netProfit: 1150000,
+      totalIn: 1300000,
+      totalOut: 150000,
+    });
+  });
+
+  it("extends subscription from activeUntil if still active, or from now if expired", () => {
+    const now = new Date(2026, 11, 10, 12, 0, 0);
+    const expiredUntil = new Date(2026, 11, 5, 12, 0, 0);
+    const activeUntil = new Date(2026, 11, 20, 12, 0, 0);
+
+    const renewedExpired = calculateExtendedActiveUntil(expiredUntil, now, "monthly");
+    expect(renewedExpired.getFullYear()).toBe(2027);
+    expect(renewedExpired.getMonth()).toBe(0);
+    expect(renewedExpired.getDate()).toBe(9); // 10 Dec + 30 days = 9 Jan
+
+    const renewedActive = calculateExtendedActiveUntil(activeUntil, now, "semiannual");
+    const diffDays = Math.round(
+      (renewedActive.getTime() - activeUntil.getTime()) / (24 * 60 * 60 * 1000)
+    );
+    expect(diffDays).toBe(180);
+
+    // Aturan Opsi A: saat akun aktif, menambah durasi lebih pendek tidak menurunkan plan
+    expect(resolveEffectivePlan("annual", activeUntil, now, "monthly")).toBe("annual");
+    expect(resolveEffectivePlan("monthly", activeUntil, now, "annual")).toBe("annual");
+    expect(resolveEffectivePlan("annual", expiredUntil, now, "monthly")).toBe("monthly");
+  });
+
+  it("validates void reason, renewal plan, admin reset pin, and dev shift payloads", () => {
+    expect(VoidCashEntryRequestSchema.safeParse({ reason: "ab" }).success).toBe(false);
+    expect(
+      VoidCashEntryRequestSchema.parse({ reason: "  Salah pilih kamar  " }).reason
+    ).toBe("Salah pilih kamar");
+
+    expect(RenewSubscriptionRequestSchema.safeParse({ plan: "semiannual" }).success).toBe(true);
+    expect(RenewSubscriptionRequestSchema.safeParse({ plan: "weekly" }).success).toBe(false);
+
+    expect(AdminResetPinRequestSchema.safeParse({ newPin: "654321" }).success).toBe(true);
+    expect(AdminResetPinRequestSchema.safeParse({ newPin: "1234" }).success).toBe(false);
+
+    expect(
+      AdminExtendSubscriptionRequestSchema.parse({
+        plan: "monthly",
+        note: "  Transfer manual BCA  ",
+      }).note
+    ).toBe("Transfer manual BCA");
+
+    expect(DevShiftClockRequestSchema.safeParse({ deltaDays: 3 }).success).toBe(true);
+    expect(DevShiftClockRequestSchema.safeParse({ deltaDays: 1.5 }).success).toBe(false);
   });
 });

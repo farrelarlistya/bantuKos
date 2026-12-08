@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { BookOpen, DoorOpen, Home, User } from "lucide-react";
 
 export interface AppShellProps {
@@ -69,15 +69,18 @@ export function AppShell({
         </nav>
 
         {demoMode ? (
-          <div className="glass-card mt-4 rounded-[22px] p-4">
+          <Link
+            to="/dev"
+            className="glass-card mt-4 block rounded-[22px] p-4 transition-colors hover:bg-white/80"
+          >
             <p className="text-xs font-bold tracking-[0.02em] text-status-warning">
-              Mode Demo Aktif
+              Mode Demo Aktif · Buka /dev
             </p>
             <p className="mt-0.5 text-[13px] font-medium text-ink-secondary">
               {ownerName ? ownerName : "Akun Demo"}
               {typeof totalRooms === "number" ? ` · ${totalRooms} Kamar` : ""}
             </p>
-          </div>
+          </Link>
         ) : null}
       </aside>
 

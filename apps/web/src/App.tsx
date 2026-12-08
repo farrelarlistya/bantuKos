@@ -8,6 +8,7 @@ import { AdminPage } from "./pages/AdminPage";
 import { AkunPage } from "./pages/AkunPage";
 import { AktivasiPage } from "./pages/AktivasiPage";
 import { BerandaPage } from "./pages/BerandaPage";
+import { DevPage } from "./pages/DevPage";
 import { KamarDetailPage } from "./pages/KamarDetailPage";
 import { KamarListPage } from "./pages/KamarListPage";
 import { KasPage } from "./pages/KasPage";
@@ -106,6 +107,9 @@ function AppRoutes() {
 
       {/* Rute Aktivasi Pasca-Bayar & Pemulihan PIN selalu dapat dibuka */}
       <Route path="/aktivasi" element={<AktivasiPage />} />
+
+      {/* Panel Kontrol Demo (aktif saat DEMO_MODE=true, FR-15) */}
+      <Route path="/dev" element={<DevPage />} />
 
       {/* Rute Masuk */}
       <Route

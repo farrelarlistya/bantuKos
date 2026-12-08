@@ -12,6 +12,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  RotateCcw,
   Send,
   Share2,
 } from "lucide-react";
@@ -21,12 +22,16 @@ import { getOwnerReceiptPdfUrl } from "../lib/api";
 export interface ReceiptActionModalProps {
   receipt: ReceiptDetail | null;
   justRecorded?: boolean;
+  canVoid?: boolean;
+  onRequestVoid?: (receipt: ReceiptDetail) => void;
   onClose: () => void;
 }
 
 export function ReceiptActionModal({
   receipt,
   justRecorded = false,
+  canVoid = false,
+  onRequestVoid,
   onClose,
 }: ReceiptActionModalProps) {
   const navigate = useNavigate();
@@ -180,12 +185,30 @@ export function ReceiptActionModal({
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-ink-secondary">Total Diterima</dt>
-              <dd className="font-num text-right text-base font-bold text-brand-forest">
+              <dt className="text-ink-secondary">
+                {isVoided ? "Nominal Tercatat" : "Total Diterima"}
+              </dt>
+              <dd
+                className={`font-num text-right text-base font-bold ${
+                  isVoided ? "text-status-danger line-through" : "text-brand-forest"
+                }`}
+              >
                 {formatRupiah(receipt.amount)}
               </dd>
             </div>
           </dl>
+
+          {isVoided ? (
+            <div className="mt-3 rounded-xl bg-status-danger-bg px-3.5 py-2.5 text-xs text-status-danger ring-1 ring-status-danger-border">
+              <p className="font-bold">
+                Kuitansi Dibatalkan
+                {receipt.voidedAtIso ? ` · ${formatDateId(receipt.voidedAtIso)}` : ""}
+              </p>
+              {receipt.voidReason ? (
+                <p className="mt-0.5 text-ink-primary">Alasan: {receipt.voidReason}</p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         {/* Tombol Utama: Kirim Kuitansi PDF ke WA */}
@@ -259,6 +282,19 @@ export function ReceiptActionModal({
               <ExternalLink className="h-4 w-4 shrink-0" />
               Lihat Halaman Kuitansi
             </button>
+          ) : null}
+
+          {!isVoided && canVoid && onRequestVoid ? (
+            <div className="border-t border-border-ledger pt-2.5">
+              <button
+                type="button"
+                onClick={() => onRequestVoid(receipt)}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-status-danger-bg px-4 text-sm font-semibold text-status-danger transition-colors hover:bg-status-danger hover:text-white"
+              >
+                <RotateCcw className="h-4 w-4 shrink-0" />
+                Batalkan Catatan (Salah Catat)
+              </button>
+            </div>
           ) : null}
         </div>
       </div>

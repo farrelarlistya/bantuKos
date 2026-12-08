@@ -1,16 +1,28 @@
 import {
   ActivationInspectResponseSchema,
+  AdminExtendSubscriptionResponseSchema,
+  AdminOwnersResponseSchema,
+  AdminResetPinResponseSchema,
   AuthSessionResponseSchema,
   CashLedgerMonthlyResponseSchema,
   CreateExpenseResponseSchema,
   DashboardBerandaResponseSchema,
+  DevResetDemoResponseSchema,
+  DevStateResponseSchema,
   KosProfileResponseSchema,
   PublicReceiptDetailSchema,
   ReceiptDetailSchema,
   RecordRentPaymentResponseSchema,
+  RenewSubscriptionResponseSchema,
   RoomDetailResponseSchema,
   RoomListResponseSchema,
+  SubscriptionStatusResponseSchema,
+  VoidCashEntryResponseSchema,
+  VoidReceiptResponseSchema,
   type ActivationInspectResponse,
+  type AdminExtendSubscriptionResponse,
+  type AdminOwnersResponse,
+  type AdminResetPinResponse,
   type AuthSessionResponse,
   type CashLedgerMonthlyResponse,
   type ChangePinRequest,
@@ -18,16 +30,23 @@ import {
   type CreateExpenseRequest,
   type CreateExpenseResponse,
   type DashboardBerandaResponse,
+  type DevResetDemoResponse,
+  type DevStateResponse,
   type KosProfileResponse,
   type LoginRequest,
+  type PlanCode,
   type PublicReceiptDetail,
   type ReceiptDetail,
   type RecordRentPaymentResponse,
+  type RenewSubscriptionResponse,
   type RoomDetailResponse,
   type RoomListResponse,
   type RoomMutationInput,
   type SimulateLandingPaymentRequest,
+  type SubscriptionStatusResponse,
   type UpdateKosProfileRequest,
+  type VoidCashEntryResponse,
+  type VoidReceiptResponse,
 } from "@bantukos/shared";
 
 export class ApiError extends Error {
@@ -364,4 +383,181 @@ export async function createCashExpense(
     "Gagal mencatat pengeluaran kas. Periksa kembali isian Anda."
   );
   return CreateExpenseResponseSchema.parse(raw);
+}
+
+// ==========================================
+// API M4: Koreksi Kas, Perpanjangan Paket, Admin, & /dev
+// ==========================================
+
+export async function voidCashEntry(
+  entryId: string,
+  reason: string
+): Promise<VoidCashEntryResponse> {
+  const raw = await requestJson<unknown>(
+    `/api/cash/entries/${encodeURIComponent(entryId)}/void`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    },
+    "Gagal membatalkan catatan kas. Silakan coba lagi."
+  );
+  return VoidCashEntryResponseSchema.parse(raw);
+}
+
+export async function voidReceipt(
+  receiptCode: string,
+  reason: string
+): Promise<VoidReceiptResponse> {
+  const raw = await requestJson<unknown>(
+    `/api/receipts/${encodeURIComponent(receiptCode)}/void`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    },
+    "Gagal membatalkan kuitansi. Silakan coba lagi."
+  );
+  return VoidReceiptResponseSchema.parse(raw);
+}
+
+export async function fetchSubscriptionStatus(): Promise<SubscriptionStatusResponse> {
+  const raw = await requestJson<unknown>(
+    "/api/subscription",
+    { method: "GET" },
+    "Gagal memuat status paket langganan."
+  );
+  return SubscriptionStatusResponseSchema.parse(raw);
+}
+
+export async function renewSubscription(
+  plan: PlanCode
+): Promise<RenewSubscriptionResponse> {
+  const raw = await requestJson<unknown>(
+    "/api/subscription/renew",
+    {
+      method: "POST",
+      body: JSON.stringify({ plan }),
+    },
+    "Gagal memproses perpanjangan paket. Silakan coba lagi."
+  );
+  return RenewSubscriptionResponseSchema.parse(raw);
+}
+
+export async function fetchAdminOwners(params?: {
+  q?: string;
+  status?: string;
+}): Promise<AdminOwnersResponse> {
+  const search = new URLSearchParams();
+  if (params?.q?.trim()) search.set("q", params.q.trim());
+  if (params?.status && params.status !== "ALL") search.set("status", params.status);
+  const qs = search.toString();
+  const raw = await requestJson<unknown>(
+    `/api/admin/owners${qs ? `?${qs}` : ""}`,
+    { method: "GET" },
+    "Gagal memuat daftar pemilik kos."
+  );
+  return AdminOwnersResponseSchema.parse(raw);
+}
+
+export async function adminResetOwnerPin(
+  ownerId: string,
+  newPin: string
+): Promise<AdminResetPinResponse> {
+  const raw = await requestJson<unknown>(
+    `/api/admin/owners/${encodeURIComponent(ownerId)}/reset-pin`,
+    {
+      method: "POST",
+      body: JSON.stringify({ newPin }),
+    },
+    "Gagal mengatur ulang PIN 6 angka."
+  );
+  return AdminResetPinResponseSchema.parse(raw);
+}
+
+export async function adminExtendOwnerSubscription(
+  ownerId: string,
+  plan: PlanCode,
+  note?: string
+): Promise<AdminExtendSubscriptionResponse> {
+  const raw = await requestJson<unknown>(
+    `/api/admin/owners/${encodeURIComponent(ownerId)}/extend-subscription`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        plan,
+        note: note?.trim() || undefined,
+      }),
+    },
+    "Gagal menambahkan masa aktif akun."
+  );
+  return AdminExtendSubscriptionResponseSchema.parse(raw);
+}
+
+export async function fetchDevState(): Promise<DevStateResponse> {
+  const raw = await requestJson<unknown>(
+    "/api/dev/state",
+    { method: "GET" },
+    "Panel kontrol demo tidak tersedia."
+  );
+  return DevStateResponseSchema.parse(raw);
+}
+
+export async function devShiftClock(
+  deltaDays: number
+): Promise<{ ok: boolean; message: string; state: DevStateResponse }> {
+  const raw = await requestJson<{ ok: boolean; message: string; state: unknown }>(
+    "/api/dev/clock/shift",
+    {
+      method: "POST",
+      body: JSON.stringify({ deltaDays }),
+    },
+    "Gagal menggeser tanggal simulasi."
+  );
+  return {
+    ok: raw.ok,
+    message: raw.message,
+    state: DevStateResponseSchema.parse(raw.state),
+  };
+}
+
+export async function devResetClock(): Promise<{
+  ok: boolean;
+  message: string;
+  state: DevStateResponse;
+}> {
+  const raw = await requestJson<{ ok: boolean; message: string; state: unknown }>(
+    "/api/dev/clock/reset",
+    { method: "POST" },
+    "Gagal mengembalikan tanggal ke hari ini."
+  );
+  return {
+    ok: raw.ok,
+    message: raw.message,
+    state: DevStateResponseSchema.parse(raw.state),
+  };
+}
+
+export async function devSimulateExpire(): Promise<{
+  ok: boolean;
+  message: string;
+  state: DevStateResponse;
+}> {
+  const raw = await requestJson<{ ok: boolean; message: string; state: unknown }>(
+    "/api/dev/simulate-expire",
+    { method: "POST" },
+    "Gagal mensimulasikan masa paket berakhir."
+  );
+  return {
+    ok: raw.ok,
+    message: raw.message,
+    state: DevStateResponseSchema.parse(raw.state),
+  };
+}
+
+export async function devResetDemo(): Promise<DevResetDemoResponse> {
+  const raw = await requestJson<unknown>(
+    "/api/dev/reset-demo",
+    { method: "POST" },
+    "Gagal mereset data demo."
+  );
+  return DevResetDemoResponseSchema.parse(raw);
 }
