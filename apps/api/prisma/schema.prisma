@@ -13,8 +13,8 @@ model User {
   name        String
   whatsapp    String   @unique
   email       String   @unique
-  pinHash     String
-  pinSalt     String
+  pinHash     String?
+  pinSalt     String?
   plan        String   @default("annual") // monthly | semiannual | annual
   activeUntil DateTime
   createdAt   DateTime @default(now())
@@ -30,6 +30,7 @@ model User {
 model MagicToken {
   token     String    @id
   userId    String
+  purpose   String    @default("RECOVERY") // ACTIVATION | RECOVERY
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime  @default(now())

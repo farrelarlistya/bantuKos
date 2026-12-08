@@ -4,14 +4,20 @@ import {
   buildRentReminderWaUrl,
   calculateCashSummary,
   calculateRoomDueStatus,
+  ChangePinRequestSchema,
+  CompleteActivationRequestSchema,
   evaluateSubscriptionStatus,
   formatMonthYearId,
   formatRupiah,
   getBillingPeriod,
   isValidIndonesianWhatsapp,
+  LoginRequestSchema,
   normalizeWhatsapp,
   PinSchema,
+  RoomMutationInputSchema,
+  SimulateLandingPaymentRequestSchema,
   sortRoomsByPriority,
+  UpdateKosProfileRequestSchema,
   WhatsappSchema,
 } from "../src/index.js";
 
@@ -189,5 +195,100 @@ describe("subscription & pin schemas", () => {
     expect(PinSchema.safeParse("123456").success).toBe(true);
     expect(PinSchema.safeParse("12345").success).toBe(false);
     expect(PinSchema.safeParse("12345a").success).toBe(false);
+  });
+});
+
+describe("M2 auth, kos profile, and room schemas", () => {
+  it("normalizes WA and validates login and change-pin rules", () => {
+    const login = LoginRequestSchema.parse({ whatsapp: "0812-3456-7890", pin: "123456" });
+    expect(login.whatsapp).toBe("6281234567890");
+    expect(login.pin).toBe("123456");
+
+    expect(
+      ChangePinRequestSchema.safeParse({ currentPin: "123456", newPin: "123456" }).success
+    ).toBe(false);
+    expect(
+      ChangePinRequestSchema.safeParse({ currentPin: "123456", newPin: "654321" }).success
+    ).toBe(true);
+  });
+
+  it("validates LandingPage simulated payment and activation payloads", () => {
+    const sim = SimulateLandingPaymentRequestSchema.parse({
+      name: "Pak Ahmad",
+      whatsapp: "+62 813-2222-3333",
+      email: "  AHMAD@KosBaru.id ",
+      plan: "semiannual",
+    });
+    expect(sim.whatsapp).toBe("6281322223333");
+    expect(sim.email).toBe("ahmad@kosbaru.id");
+
+    expect(
+      CompleteActivationRequestSchema.safeParse({
+        token: "tok_1234567890abcdef",
+        pin: "456789",
+        kosName: "Kos Anggrek",
+        kosAddress: "Jl. Kaliurang Km 6",
+        utilityModel: "TOKEN_MANDIRI",
+      }).success
+    ).toBe(true);
+  });
+
+  it("validates kos profile update and room occupied/vacant rules", () => {
+    expect(
+      UpdateKosProfileRequestSchema.safeParse({
+        name: "Kos Melati Asri",
+        address: "Jl. Melati No. 14",
+        utilityModel: "MASUK_SEWA",
+        ownerName: "Ibu Ratna",
+      }).success
+    ).toBe(true);
+
+    // Occupied room requires tenant name & valid WA, and uppercases code
+    const occupied = RoomMutationInputSchema.parse({
+      code: "c-01",
+      floorLabel: "Lantai 1",
+      monthlyRent: 1300000,
+      dueDay: 28,
+      occupancyStatus: "OCCUPIED",
+      activeTenantName: "Rina Putri",
+      activeTenantWhatsapp: "081355556666",
+    });
+    expect(occupied.code).toBe("C-01");
+    expect(occupied.activeTenantWhatsapp).toBe("6281355556666");
+
+    // Occupied room missing tenant fails
+    expect(
+      RoomMutationInputSchema.safeParse({
+        code: "C-02",
+        floorLabel: "Lantai 1",
+        monthlyRent: 1300000,
+        dueDay: 10,
+        occupancyStatus: "OCCUPIED",
+      }).success
+    ).toBe(false);
+
+    // Due day > 28 rejected (February safety invariant)
+    expect(
+      RoomMutationInputSchema.safeParse({
+        code: "C-03",
+        floorLabel: "Lantai 1",
+        monthlyRent: 1000000,
+        dueDay: 29,
+        occupancyStatus: "VACANT",
+      }).success
+    ).toBe(false);
+
+    // Vacant room clears tenant fields
+    const vacant = RoomMutationInputSchema.parse({
+      code: "C-04",
+      floorLabel: "Lantai 2",
+      monthlyRent: 1100000,
+      dueDay: 1,
+      occupancyStatus: "VACANT",
+      activeTenantName: "Ignored",
+      activeTenantWhatsapp: "081200000000",
+    });
+    expect(vacant.activeTenantName).toBeNull();
+    expect(vacant.activeTenantWhatsapp).toBeNull();
   });
 });

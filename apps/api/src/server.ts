@@ -1,6 +1,9 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import { registerAuthRoutes } from "./routes/auth.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
+import { registerKosRoutes } from "./routes/kos.js";
+import { registerRoomRoutes } from "./routes/rooms.js";
 
 export async function buildServer() {
   const app = Fastify({
@@ -29,7 +32,10 @@ export async function buildServer() {
     });
   });
 
+  await registerAuthRoutes(app);
   await registerDashboardRoutes(app);
+  await registerKosRoutes(app);
+  await registerRoomRoutes(app);
 
   return app;
 }

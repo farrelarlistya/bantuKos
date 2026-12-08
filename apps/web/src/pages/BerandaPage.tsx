@@ -134,9 +134,11 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
       : "";
 
   const statusHeadline =
-    summary.needActionCount > 0
-      ? `${summary.needActionCount} kamar perlu ditagih`
-      : "Semua kamar bulan ini sudah lunas";
+    summary.totalRooms === 0
+      ? "Belum ada kamar tercatat"
+      : summary.needActionCount > 0
+        ? `${summary.needActionCount} kamar perlu ditagih`
+        : "Semua kamar bulan ini sudah lunas";
 
   return (
     <div className="space-y-4 md:space-y-5">
@@ -318,7 +320,14 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
       </section>
 
       {/* Daftar Prioritas (2 Grup One UI 8: Jatuh Tempo & Segera Jatuh Tempo) */}
-      {priorityRooms.length === 0 ? (
+      {summary.totalRooms === 0 ? (
+        <EmptyState
+          icon={<CheckCircle2 className="h-6 w-6" />}
+          title="Belum ada kamar di kos Anda. Tambahkan kamar pertama untuk mulai mencatat."
+          actionLabel="Tambah Kamar di Menu Kamar"
+          onAction={() => navigate("/kamar")}
+        />
+      ) : priorityRooms.length === 0 ? (
         <EmptyState
           icon={<CheckCircle2 className="h-6 w-6" />}
           title="Semua kamar bulan ini sudah lunas."
@@ -358,6 +367,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                       room={room}
                       tier="overdue"
                       disabled={subscription.isReadOnly}
+                      onOpenDetail={() => navigate(`/kamar/${room.id}`)}
                       onSendWa={() => setWaRoom(room)}
                       onMarkPaid={() => setPayRoom(room)}
                     />
@@ -398,6 +408,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                       room={room}
                       tier="due_soon"
                       disabled={subscription.isReadOnly}
+                      onOpenDetail={() => navigate(`/kamar/${room.id}`)}
                       onSendWa={() => setWaRoom(room)}
                       onMarkPaid={() => setPayRoom(room)}
                     />
@@ -454,7 +465,11 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                       className="mr-4 ml-[72px] h-px bg-border-ledger md:mr-5 md:ml-[76px]"
                     />
                   ) : null}
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 md:px-5">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/kamar/${room.id}`)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-bg-page/60 md:px-5"
+                  >
                     <div className="flex min-w-0 items-center gap-3.5">
                       <span
                         className={`font-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tracking-[0.02em] ${
@@ -489,7 +504,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                         {formatRupiah(room.monthlyRent)}
                       </p>
                     </div>
-                  </div>
+                  </button>
                 </div>
               ))}
             </div>
@@ -572,6 +587,7 @@ interface OneUiRoomRowProps {
   room: DashboardRoomItem;
   tier: "overdue" | "due_soon";
   disabled: boolean;
+  onOpenDetail: () => void;
   onSendWa: () => void;
   onMarkPaid: () => void;
 }
@@ -580,6 +596,7 @@ function OneUiRoomRow({
   room,
   tier,
   disabled,
+  onOpenDetail,
   onSendWa,
   onMarkPaid,
 }: OneUiRoomRowProps) {
@@ -592,7 +609,11 @@ function OneUiRoomRow({
   return (
     <article className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-between md:gap-4 md:px-5 md:py-3.5">
       {/* Left: Circular Room Badge + Tenant Info + Mobile Rent */}
-      <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-3.5">
+      <button
+        type="button"
+        onClick={onOpenDetail}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left transition-opacity hover:opacity-80 md:gap-3.5"
+      >
         <span
           className={`font-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tracking-[0.02em] ${
             isOverdue
@@ -620,7 +641,7 @@ function OneUiRoomRow({
         <p className="font-num shrink-0 text-base font-semibold tracking-[-0.015em] text-ink-primary md:hidden">
           {formatRupiah(room.monthlyRent)}
         </p>
-      </div>
+      </button>
 
       {/* Desktop Aligned Vertical Rupiah Column */}
       <p className="font-num hidden w-31 shrink-0 text-right text-[17px] font-semibold tracking-[-0.015em] text-ink-primary md:block">

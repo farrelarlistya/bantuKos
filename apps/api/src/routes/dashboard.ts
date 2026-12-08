@@ -14,6 +14,7 @@ import {
   type PlanCode,
   type RoomOccupancyStatus,
 } from "@bantukos/shared";
+import { requireOwnerWithKos } from "../lib/authGuard.js";
 import { prisma } from "../lib/prisma.js";
 import { clockService } from "../services/clockService.js";
 
@@ -31,12 +32,15 @@ export async function registerDashboardRoutes(app: FastifyInstance): Promise<voi
     };
   });
 
-  app.get("/api/dashboard/beranda", async (_request, reply) => {
-    const now = await clockService.getNow();
+  app.get("/api/dashboard/beranda", async (request, reply) => {
+    const ctx = await requireOwnerWithKos(request, reply);
+    if (!ctx || !ctx.user.kos) return;
+
+    const now = ctx.serverNow;
     const billingPeriod = getBillingPeriod(now);
 
-    const owner = await prisma.user.findFirst({
-      where: { role: "OWNER" },
+    const owner = await prisma.user.findUnique({
+      where: { id: ctx.user.id },
       include: {
         kosProfile: {
           include: {
@@ -50,7 +54,7 @@ export async function registerDashboardRoutes(app: FastifyInstance): Promise<voi
 
     if (!owner || !owner.kosProfile) {
       return reply.status(404).send({
-        error: "Data kos belum tersedia. Jalankan reset data demo terlebih dahulu.",
+        error: "Profil kos Anda belum tersedia. Silakan lengkapi profil kos di menu Akun.",
       });
     }
 

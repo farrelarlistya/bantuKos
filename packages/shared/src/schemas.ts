@@ -38,6 +38,248 @@ export const RupiahAmountSchema = z
   .int("Nominal uang harus berupa angka bulat Rupiah.")
   .positive("Nominal harus lebih dari Rp0.");
 
+export const EmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("Masukkan alamat email yang valid (contoh: nama@email.com).");
+
+export const MagicTokenPurposeSchema = z.enum(["ACTIVATION", "RECOVERY"]);
+
+export const KosProfileSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  address: z.string(),
+  utilityModel: UtilityModelSchema,
+});
+
+export type KosProfileSummary = z.infer<typeof KosProfileSummarySchema>;
+
+export const AuthUserSchema = z.object({
+  id: z.string(),
+  role: RoleSchema,
+  name: z.string(),
+  whatsapp: z.string(),
+  email: z.string(),
+  hasPin: z.boolean(),
+  plan: PlanCodeSchema,
+  activeUntilIso: z.string(),
+  subscriptionState: SubscriptionStateSchema,
+  daysRemaining: z.number().int(),
+  isReadOnly: z.boolean(),
+  kos: KosProfileSummarySchema.nullable(),
+});
+
+export type AuthUser = z.infer<typeof AuthUserSchema>;
+
+export const AuthSessionResponseSchema = z.object({
+  authenticated: z.literal(true),
+  demoMode: z.boolean(),
+  serverDateIso: z.string(),
+  user: AuthUserSchema,
+});
+
+export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>;
+
+export const LoginRequestSchema = z.object({
+  whatsapp: WhatsappSchema,
+  pin: PinSchema,
+});
+
+export type LoginRequest = z.infer<typeof LoginRequestSchema>;
+
+export const ChangePinRequestSchema = z
+  .object({
+    currentPin: PinSchema,
+    newPin: PinSchema,
+  })
+  .refine((data) => data.currentPin !== data.newPin, {
+    message: "PIN baru harus berbeda dari PIN saat ini.",
+    path: ["newPin"],
+  });
+
+export type ChangePinRequest = z.infer<typeof ChangePinRequestSchema>;
+
+export const RequestRecoveryRequestSchema = z.object({
+  email: EmailSchema,
+});
+
+export type RequestRecoveryRequest = z.infer<typeof RequestRecoveryRequestSchema>;
+
+export const ActivationInspectResponseSchema = z.object({
+  valid: z.literal(true),
+  purpose: MagicTokenPurposeSchema,
+  user: z.object({
+    name: z.string(),
+    whatsapp: z.string(),
+    email: z.string(),
+    plan: PlanCodeSchema,
+    hasPin: z.boolean(),
+    role: RoleSchema,
+  }),
+  kos: KosProfileSummarySchema.nullable(),
+});
+
+export type ActivationInspectResponse = z.infer<typeof ActivationInspectResponseSchema>;
+
+export const CompleteActivationRequestSchema = z.object({
+  token: z.string().trim().min(16, "Tautan aktivasi tidak valid."),
+  pin: PinSchema.optional(),
+  kosName: z
+    .string()
+    .trim()
+    .min(2, "Nama kos minimal 2 karakter.")
+    .max(80, "Nama kos maksimal 80 karakter.")
+    .optional(),
+  kosAddress: z
+    .string()
+    .trim()
+    .max(160, "Alamat singkat maksimal 160 karakter.")
+    .optional(),
+  utilityModel: UtilityModelSchema.optional(),
+});
+
+export type CompleteActivationRequest = z.infer<typeof CompleteActivationRequestSchema>;
+
+export const SimulateLandingPaymentRequestSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama pemilik minimal 2 karakter.")
+    .max(80, "Nama pemilik maksimal 80 karakter."),
+  whatsapp: WhatsappSchema,
+  email: EmailSchema,
+  plan: PlanCodeSchema.default("annual"),
+});
+
+export type SimulateLandingPaymentRequest = z.infer<
+  typeof SimulateLandingPaymentRequestSchema
+>;
+
+export const UpdateKosProfileRequestSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama kos minimal 2 karakter.")
+    .max(80, "Nama kos maksimal 80 karakter."),
+  address: z
+    .string()
+    .trim()
+    .max(160, "Alamat singkat maksimal 160 karakter.")
+    .default(""),
+  utilityModel: UtilityModelSchema,
+  ownerName: z
+    .string()
+    .trim()
+    .min(2, "Nama pemilik minimal 2 karakter.")
+    .max(80, "Nama pemilik maksimal 80 karakter."),
+});
+
+export type UpdateKosProfileRequest = z.infer<typeof UpdateKosProfileRequestSchema>;
+
+export const KosProfileResponseSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  address: z.string(),
+  utilityModel: UtilityModelSchema,
+  ownerName: z.string(),
+});
+
+export type KosProfileResponse = z.infer<typeof KosProfileResponseSchema>;
+
+export const RoomMutationInputSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .min(1, "Kode kamar wajib diisi (contoh: A-01).")
+      .max(20, "Kode kamar maksimal 20 karakter."),
+    floorLabel: z
+      .string()
+      .trim()
+      .min(1, "Label lantai wajib diisi (contoh: Lantai 1).")
+      .max(40, "Label lantai maksimal 40 karakter."),
+    monthlyRent: RupiahAmountSchema,
+    dueDay: DueDaySchema,
+    occupancyStatus: RoomOccupancyStatusSchema,
+    activeTenantName: z.string().trim().max(80).nullable().optional(),
+    activeTenantWhatsapp: z.string().trim().nullable().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.occupancyStatus === "OCCUPIED") {
+      if (!data.activeTenantName || data.activeTenantName.trim().length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["activeTenantName"],
+          message: "Nama penghuni wajib diisi minimal 2 karakter saat kamar terisi.",
+        });
+      }
+      if (
+        !data.activeTenantWhatsapp ||
+        !isValidIndonesianWhatsapp(data.activeTenantWhatsapp)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["activeTenantWhatsapp"],
+          message: "Masukkan nomor WhatsApp penghuni yang valid (contoh: 081234567890).",
+        });
+      }
+    }
+  })
+  .transform((data) => ({
+    code: data.code.trim().toUpperCase(),
+    floorLabel: data.floorLabel.trim(),
+    monthlyRent: data.monthlyRent,
+    dueDay: data.dueDay,
+    occupancyStatus: data.occupancyStatus,
+    activeTenantName:
+      data.occupancyStatus === "OCCUPIED" ? (data.activeTenantName?.trim() ?? null) : null,
+    activeTenantWhatsapp:
+      data.occupancyStatus === "OCCUPIED" && data.activeTenantWhatsapp
+        ? normalizeWhatsapp(data.activeTenantWhatsapp)
+        : null,
+  }));
+
+export type RoomMutationInput = z.input<typeof RoomMutationInputSchema>;
+export type RoomMutationParsed = z.output<typeof RoomMutationInputSchema>;
+
+export const MoveOutTenantRequestSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .max(160, "Catatan pindah maksimal 160 karakter.")
+    .optional(),
+});
+
+export type MoveOutTenantRequest = z.infer<typeof MoveOutTenantRequestSchema>;
+
+export const TenantHistoryItemSchema = z.object({
+  id: z.string(),
+  roomId: z.string(),
+  tenantName: z.string(),
+  tenantWhatsapp: z.string(),
+  monthlyRent: z.number().int(),
+  moveInDateIso: z.string(),
+  moveOutDateIso: z.string().nullable(),
+  note: z.string().nullable(),
+});
+
+export type TenantHistoryItem = z.infer<typeof TenantHistoryItemSchema>;
+
+export const RoomReceiptSummarySchema = z.object({
+  id: z.string(),
+  receiptCode: z.string(),
+  billingPeriod: z.string(),
+  tenantNameSnapshot: z.string(),
+  amount: z.number().int(),
+  status: z.enum(["PAID", "VOIDED"]),
+  paidAtIso: z.string(),
+  voidedAtIso: z.string().nullable(),
+  voidReason: z.string().nullable(),
+});
+
+export type RoomReceiptSummary = z.infer<typeof RoomReceiptSummarySchema>;
+
 export const DashboardRoomItemSchema = z.object({
   id: z.string(),
   code: z.string(),
@@ -98,3 +340,31 @@ export const DashboardBerandaResponseSchema = z.object({
 });
 
 export type DashboardBerandaResponse = z.infer<typeof DashboardBerandaResponseSchema>;
+
+export const RoomListResponseSchema = z.object({
+  demoMode: z.boolean(),
+  serverDateIso: z.string(),
+  billingPeriod: z.string(),
+  monthLabel: z.string(),
+  kosName: z.string(),
+  isReadOnly: z.boolean(),
+  rooms: z.array(DashboardRoomItemSchema),
+});
+
+export type RoomListResponse = z.infer<typeof RoomListResponseSchema>;
+
+export const RoomDetailResponseSchema = z.object({
+  demoMode: z.boolean(),
+  serverDateIso: z.string(),
+  billingPeriod: z.string(),
+  monthLabel: z.string(),
+  isReadOnly: z.boolean(),
+  kos: KosProfileSummarySchema,
+  room: DashboardRoomItemSchema.extend({
+    moveInDateIso: z.string().nullable(),
+  }),
+  tenantHistories: z.array(TenantHistoryItemSchema),
+  receipts: z.array(RoomReceiptSummarySchema),
+});
+
+export type RoomDetailResponse = z.infer<typeof RoomDetailResponseSchema>;
