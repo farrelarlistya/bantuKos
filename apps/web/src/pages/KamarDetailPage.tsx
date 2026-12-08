@@ -7,16 +7,19 @@ import {
   formatMonthYearId,
   formatRupiah,
   formatWhatsappLocal,
+  type ReceiptDetail,
   type RoomDetailResponse,
   type RoomOccupancyStatus,
 } from "@bantukos/shared";
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronUp,
   Copy,
   DoorClosed,
   ExternalLink,
+  FileText,
   History,
   Pencil,
   ReceiptText,
@@ -32,11 +35,14 @@ import {
   SkeletonBlock,
   useToast,
 } from "../components/ui";
+import { ReceiptActionModal } from "../components/ReceiptActionModal";
 import { RoomFormModal } from "../components/RoomFormModal";
 import {
   ApiError,
+  fetchReceiptDetail,
   fetchRoomDetail,
   moveOutTenant,
+  recordRoomPayment,
   updateRoom,
 } from "../lib/api";
 
@@ -62,26 +68,34 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
   const [moveOutLoading, setMoveOutLoading] = useState(false);
 
   const [waOpen, setWaOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [payLoading, setPayLoading] = useState(false);
+  const [activeReceipt, setActiveReceipt] = useState<ReceiptDetail | null>(null);
+  const [receiptJustRecorded, setReceiptJustRecorded] = useState(false);
+  const [openingReceiptCode, setOpeningReceiptCode] = useState<string | null>(null);
 
   // Rincian sekunder tertutup secara bawaan (standar-ui.md)
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [receiptsOpen, setReceiptsOpen] = useState(false);
 
-  const loadDetail = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchRoomDetail(id);
-      setData(res);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Data kamar tidak ditemukan."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  const loadDetail = useCallback(
+    async (silent = false) => {
+      if (!id) return;
+      if (!silent) setLoading(true);
+      setError(null);
+      try {
+        const res = await fetchRoomDetail(id);
+        setData(res);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Data kamar tidak ditemukan."
+        );
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [id]
+  );
 
   useEffect(() => {
     void loadDetail();
@@ -110,7 +124,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
       setMoveOutOpen(false);
       setMoveOutNote("");
       showToast(res.message, "success");
-      await loadDetail();
+      await loadDetail(true);
       onRoomsChanged?.();
     } catch (err) {
       showToast(
@@ -121,6 +135,52 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
       );
     } finally {
       setMoveOutLoading(false);
+    }
+  };
+
+  const handleConfirmPay = async () => {
+    if (!id || !data) return;
+    setPayLoading(true);
+    try {
+      const res = await recordRoomPayment(id, data.billingPeriod);
+      setPayOpen(false);
+      setReceiptJustRecorded(true);
+      setActiveReceipt(res.receipt);
+      showToast(res.message, "success");
+      await loadDetail(true);
+      onRoomsChanged?.();
+    } catch (err) {
+      setPayOpen(false);
+      showToast(
+        err instanceof ApiError
+          ? err.message
+          : "Gagal mencatat pembayaran lunas.",
+        "warning"
+      );
+      if (err instanceof ApiError && err.status === 409) {
+        await loadDetail(true);
+        onRoomsChanged?.();
+      }
+    } finally {
+      setPayLoading(false);
+    }
+  };
+
+  const handleOpenReceipt = async (receiptCode: string) => {
+    setOpeningReceiptCode(receiptCode);
+    try {
+      const detail = await fetchReceiptDetail(receiptCode);
+      setReceiptJustRecorded(false);
+      setActiveReceipt(detail);
+    } catch (err) {
+      showToast(
+        err instanceof ApiError
+          ? err.message
+          : "Gagal membuka rincian kuitansi.",
+        "warning"
+      );
+    } finally {
+      setOpeningReceiptCode(null);
     }
   };
 
@@ -334,14 +394,40 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
           <div className="space-y-2.5">
             {isOccupied ? (
               <>
-                <button
-                  type="button"
-                  onClick={() => setWaOpen(true)}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest-hover"
-                >
-                  <Send className="h-4 w-4" />
-                  Kirim Tagihan WA
-                </button>
+                {room.dueStatus === "PAID" && room.receiptCodeForPeriod ? (
+                  <button
+                    type="button"
+                    disabled={openingReceiptCode === room.receiptCodeForPeriod}
+                    onClick={() => void handleOpenReceipt(room.receiptCodeForPeriod!)}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest-hover disabled:opacity-60"
+                  >
+                    <FileText className="h-4 w-4" />
+                    {openingReceiptCode === room.receiptCodeForPeriod
+                      ? "Membuka Kuitansi..."
+                      : `Kirim / Lihat Kuitansi (${room.receiptCodeForPeriod})`}
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isReadOnly}
+                      onClick={() => setPayOpen(true)}
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest-hover disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Check className="h-4 w-4" strokeWidth={2.2} />
+                      Catat Lunas ({data.monthLabel})
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setWaOpen(true)}
+                      className="glass-on-dark inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-[#f5f1ea] transition-colors hover:bg-white/15"
+                    >
+                      <Send className="h-4 w-4" />
+                      Kirim Tagihan WA
+                    </button>
+                  </>
+                )}
 
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -509,32 +595,36 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
               ) : (
                 <ul className="divide-y divide-border-ledger">
                   {receipts.map((rc) => (
-                    <li
-                      key={rc.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
-                    >
-                      <div>
-                        <p className="font-num text-sm font-bold text-ink-primary">
-                          {rc.receiptCode} · {formatMonthYearId(rc.billingPeriod)}
-                        </p>
-                        <p className="text-[13px] text-ink-secondary">
-                          {rc.tenantNameSnapshot} · {formatDateId(rc.paidAtIso)}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            rc.status === "PAID"
-                              ? "bg-brand-forest-soft text-brand-forest"
-                              : "bg-status-danger-bg text-status-danger"
-                          }`}
-                        >
-                          {rc.status === "PAID" ? "LUNAS" : "DIBATALKAN"}
-                        </span>
-                        <p className="font-num mt-1 text-sm font-semibold text-ink-primary">
-                          {formatRupiah(rc.amount)}
-                        </p>
-                      </div>
+                    <li key={rc.id}>
+                      <button
+                        type="button"
+                        disabled={openingReceiptCode === rc.receiptCode}
+                        onClick={() => void handleOpenReceipt(rc.receiptCode)}
+                        className="flex w-full flex-wrap items-center justify-between gap-2 px-5 py-4 text-left transition-colors hover:bg-bg-page/60 disabled:opacity-60"
+                      >
+                        <div>
+                          <p className="font-num text-sm font-bold text-ink-primary">
+                            {rc.receiptCode} · {formatMonthYearId(rc.billingPeriod)}
+                          </p>
+                          <p className="text-[13px] text-ink-secondary">
+                            {rc.tenantNameSnapshot} · {formatDateId(rc.paidAtIso)}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              rc.status === "PAID"
+                                ? "bg-brand-forest-soft text-brand-forest"
+                                : "bg-status-danger-bg text-status-danger"
+                            }`}
+                          >
+                            {rc.status === "PAID" ? "LUNAS" : "DIBATALKAN"}
+                          </span>
+                          <p className="font-num mt-1 text-sm font-semibold text-ink-primary">
+                            {formatRupiah(rc.amount)}
+                          </p>
+                        </div>
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -641,6 +731,39 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
           {waMessage}
         </div>
       </Modal>
+
+      {/* ConfirmDialog Catat Lunas (FR-08) */}
+      <ConfirmDialog
+        open={payOpen}
+        title="Catat Pembayaran Lunas?"
+        confirmLabel="Ya, Catat Lunas"
+        cancelLabel="Batal"
+        loading={payLoading}
+        onConfirm={() => void handleConfirmPay()}
+        onClose={() => setPayOpen(false)}
+      >
+        <div className="space-y-3">
+          <div className="rounded-2xl bg-bg-page p-4">
+            <p className="text-[15px] font-semibold text-ink-primary">
+              Kamar {room.code} · {room.activeTenantName}
+            </p>
+            <p className="font-num mt-1 text-lg font-bold tracking-[-0.015em] text-brand-forest">
+              {data.monthLabel} · {formatRupiah(room.monthlyRent)}
+            </p>
+          </div>
+          <p className="text-sm text-ink-secondary">
+            Nomor kuitansi PDF resmi dan catatan kas masuk akan langsung diterbitkan di
+            Buku Kas Kos.
+          </p>
+        </div>
+      </ConfirmDialog>
+
+      {/* Modal Rincian & Kirim Kuitansi PDF */}
+      <ReceiptActionModal
+        receipt={activeReceipt}
+        justRecorded={receiptJustRecorded}
+        onClose={() => setActiveReceipt(null)}
+      />
     </div>
   );
 }

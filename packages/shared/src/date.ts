@@ -60,3 +60,22 @@ export function addDays(date: Date, days: number): Date {
   copy.setDate(copy.getDate() + days);
   return copy;
 }
+
+export function isValidBillingPeriod(period: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(period);
+}
+
+export function shiftBillingPeriod(billingPeriod: string, deltaMonths: number): string {
+  const [yearStr, monthStr] = billingPeriod.split("-");
+  const year = Number.parseInt(yearStr ?? "2026", 10);
+  const monthIdx = Number.parseInt(monthStr ?? "1", 10) - 1;
+  const shifted = new Date(year, monthIdx + deltaMonths, 1);
+  return getBillingPeriod(shifted);
+}
+
+export function formatIsoDateInput(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}

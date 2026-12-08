@@ -94,6 +94,8 @@ model RentPayment {
   roomId                 String
   receiptCode            String    @unique
   billingPeriod          String
+  // Diisi "${roomId}:${billingPeriod}" saat PAID dan null saat VOIDED untuk kunci unik anti bayar ganda
+  activePeriodLock       String?   @unique
   tenantNameSnapshot     String
   tenantWhatsappSnapshot String
   roomCodeSnapshot       String

@@ -368,3 +368,144 @@ export const RoomDetailResponseSchema = z.object({
 });
 
 export type RoomDetailResponse = z.infer<typeof RoomDetailResponseSchema>;
+
+// ==========================================
+// Kontrak M3: Pembayaran Sewa, Kuitansi, & Buku Kas
+// ==========================================
+
+export const BillingPeriodSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Format bulan tidak valid (contoh: 2026-12).");
+
+export const ExpenseCategorySchema = z.enum([
+  "SERVIS_PERBAIKAN",
+  "LISTRIK_UMUM",
+  "KEBERSIHAN_SAMPAH",
+  "LAINNYA",
+]);
+
+export const CashCategorySchema = z.enum([
+  "SEWA_KAMAR",
+  "SERVIS_PERBAIKAN",
+  "LISTRIK_UMUM",
+  "KEBERSIHAN_SAMPAH",
+  "LAINNYA",
+  "KOREKSI_BATAL",
+]);
+
+export const PaymentStatusSchema = z.enum(["PAID", "VOIDED"]);
+
+export const RecordRentPaymentRequestSchema = z.object({
+  billingPeriod: BillingPeriodSchema.optional(),
+});
+
+export type RecordRentPaymentRequest = z.infer<typeof RecordRentPaymentRequestSchema>;
+
+export const ReceiptDetailSchema = z.object({
+  id: z.string(),
+  receiptCode: z.string(),
+  billingPeriod: BillingPeriodSchema,
+  monthLabel: z.string(),
+  status: PaymentStatusSchema,
+  amount: z.number().int(),
+  paidAtIso: z.string(),
+  voidedAtIso: z.string().nullable(),
+  voidReason: z.string().nullable(),
+  roomCode: z.string(),
+  tenantName: z.string(),
+  tenantWhatsapp: z.string().nullable(),
+  kosName: z.string(),
+  kosAddress: z.string(),
+  ownerName: z.string(),
+});
+
+export type ReceiptDetail = z.infer<typeof ReceiptDetailSchema>;
+
+export const PublicReceiptDetailSchema = z.object({
+  receiptCode: z.string(),
+  billingPeriod: BillingPeriodSchema,
+  monthLabel: z.string(),
+  status: PaymentStatusSchema,
+  amount: z.number().int(),
+  paidAtIso: z.string(),
+  voidedAtIso: z.string().nullable(),
+  voidReason: z.string().nullable(),
+  roomCode: z.string(),
+  tenantName: z.string(),
+  kosName: z.string(),
+  kosAddress: z.string(),
+});
+
+export type PublicReceiptDetail = z.infer<typeof PublicReceiptDetailSchema>;
+
+export const RecordRentPaymentResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  receipt: ReceiptDetailSchema,
+});
+
+export type RecordRentPaymentResponse = z.infer<typeof RecordRentPaymentResponseSchema>;
+
+export const CreateExpenseRequestSchema = z.object({
+  category: ExpenseCategorySchema,
+  amount: RupiahAmountSchema,
+  description: z
+    .string()
+    .trim()
+    .min(2, "Catatan pengeluaran minimal 2 karakter.")
+    .max(160, "Catatan pengeluaran maksimal 160 karakter."),
+  entryDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "Format tanggal tidak valid.")
+    .optional(),
+});
+
+export type CreateExpenseRequest = z.infer<typeof CreateExpenseRequestSchema>;
+
+export const CashLedgerEntryItemSchema = z.object({
+  id: z.string(),
+  type: z.enum(["INCOME", "EXPENSE"]),
+  category: CashCategorySchema,
+  direction: z.enum(["IN", "OUT"]),
+  amount: z.number().int(),
+  description: z.string(),
+  entryDateIso: z.string(),
+  createdAtIso: z.string(),
+  relatedPaymentId: z.string().nullable(),
+  relatedReceiptCode: z.string().nullable(),
+  reversesEntryId: z.string().nullable(),
+  isReversed: z.boolean(),
+});
+
+export type CashLedgerEntryItem = z.infer<typeof CashLedgerEntryItemSchema>;
+
+export const CashLedgerMonthlyResponseSchema = z.object({
+  demoMode: z.boolean(),
+  serverDateIso: z.string(),
+  currentBillingPeriod: BillingPeriodSchema,
+  billingPeriod: BillingPeriodSchema,
+  monthLabel: z.string(),
+  shortMonthLabel: z.string(),
+  kosName: z.string(),
+  isReadOnly: z.boolean(),
+  summary: z.object({
+    rentIncome: z.number().int(),
+    totalExpense: z.number().int(),
+    netProfit: z.number().int(),
+    totalIn: z.number().int(),
+    totalOut: z.number().int(),
+  }),
+  entries: z.array(CashLedgerEntryItemSchema),
+});
+
+export type CashLedgerMonthlyResponse = z.infer<typeof CashLedgerMonthlyResponseSchema>;
+
+export const CreateExpenseResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  entry: CashLedgerEntryItemSchema,
+});
+
+export type CreateExpenseResponse = z.infer<typeof CreateExpenseResponseSchema>;

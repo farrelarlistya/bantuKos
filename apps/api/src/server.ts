@@ -1,8 +1,10 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerCashRoutes } from "./routes/cash.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
 import { registerKosRoutes } from "./routes/kos.js";
+import { registerPaymentRoutes } from "./routes/payments.js";
 import { registerRoomRoutes } from "./routes/rooms.js";
 
 export async function buildServer() {
@@ -36,6 +38,8 @@ export async function buildServer() {
   await registerDashboardRoutes(app);
   await registerKosRoutes(app);
   await registerRoomRoutes(app);
+  await registerPaymentRoutes(app);
+  await registerCashRoutes(app);
 
   return app;
 }

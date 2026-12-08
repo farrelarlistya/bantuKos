@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  BillingPeriodSchema,
+  buildReceiptShareMessage,
+  buildReceiptShareWaUrl,
   buildRentReminderMessage,
   buildRentReminderWaUrl,
   calculateCashSummary,
   calculateRoomDueStatus,
   ChangePinRequestSchema,
   CompleteActivationRequestSchema,
+  CreateExpenseRequestSchema,
   evaluateSubscriptionStatus,
+  formatIsoDateInput,
   formatMonthYearId,
   formatRupiah,
   getBillingPeriod,
@@ -14,7 +19,9 @@ import {
   LoginRequestSchema,
   normalizeWhatsapp,
   PinSchema,
+  RecordRentPaymentRequestSchema,
   RoomMutationInputSchema,
+  shiftBillingPeriod,
   SimulateLandingPaymentRequestSchema,
   sortRoomsByPriority,
   UpdateKosProfileRequestSchema,
@@ -290,5 +297,76 @@ describe("M2 auth, kos profile, and room schemas", () => {
     });
     expect(vacant.activeTenantName).toBeNull();
     expect(vacant.activeTenantWhatsapp).toBeNull();
+  });
+});
+
+describe("M3 receipt WA share, billing period shift, and expense schemas", () => {
+  it("builds polite receipt share message and wa.me URL", () => {
+    const msg = buildReceiptShareMessage({
+      tenantName: "Andi Pratama",
+      roomCode: "A-02",
+      kosName: "Kos Melati Jaya",
+      billingPeriod: "2026-12",
+      amount: 1150000,
+      receiptCode: "BK-2026-001",
+      receiptUrl: "http://localhost:5173/kuitansi/BK-2026-001",
+    });
+    expect(msg).toContain("Andi Pratama");
+    expect(msg).toContain("BK-2026-001");
+    expect(msg).toContain("Rp1.150.000");
+    expect(msg).toContain("http://localhost:5173/kuitansi/BK-2026-001");
+
+    const url = buildReceiptShareWaUrl("081299990002", {
+      tenantName: "Andi Pratama",
+      roomCode: "A-02",
+      kosName: "Kos Melati Jaya",
+      billingPeriod: "2026-12",
+      amount: 1150000,
+      receiptCode: "BK-2026-001",
+      receiptUrl: "http://localhost:5173/kuitansi/BK-2026-001",
+    });
+    expect(url.startsWith("https://wa.me/6281299990002?text=")).toBe(true);
+  });
+
+  it("shifts billing periods cleanly across year boundaries", () => {
+    expect(shiftBillingPeriod("2026-12", 1)).toBe("2027-01");
+    expect(shiftBillingPeriod("2026-01", -1)).toBe("2025-12");
+    expect(BillingPeriodSchema.safeParse("2026-12").success).toBe(true);
+    expect(BillingPeriodSchema.safeParse("2026-13").success).toBe(false);
+    expect(formatIsoDateInput(new Date(2026, 11, 10))).toBe("2026-12-10");
+  });
+
+  it("validates rent payment and cash expense payloads", () => {
+    expect(RecordRentPaymentRequestSchema.safeParse({}).success).toBe(true);
+    expect(RecordRentPaymentRequestSchema.safeParse({ billingPeriod: "2026-12" }).success).toBe(
+      true
+    );
+    expect(RecordRentPaymentRequestSchema.safeParse({ billingPeriod: "12-2026" }).success).toBe(
+      false
+    );
+
+    const validExpense = CreateExpenseRequestSchema.parse({
+      category: "SERVIS_PERBAIKAN",
+      amount: 150000,
+      description: "  Servis keran kamar mandi  ",
+      entryDate: "2026-12-10",
+    });
+    expect(validExpense.description).toBe("Servis keran kamar mandi");
+
+    expect(
+      CreateExpenseRequestSchema.safeParse({
+        category: "SERVIS_PERBAIKAN",
+        amount: 0,
+        description: "Nol",
+      }).success
+    ).toBe(false);
+
+    expect(
+      CreateExpenseRequestSchema.safeParse({
+        category: "SERVIS_PERBAIKAN",
+        amount: 150000.5,
+        description: "Ada desimal",
+      }).success
+    ).toBe(false);
   });
 });

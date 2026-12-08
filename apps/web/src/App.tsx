@@ -10,8 +10,9 @@ import { AktivasiPage } from "./pages/AktivasiPage";
 import { BerandaPage } from "./pages/BerandaPage";
 import { KamarDetailPage } from "./pages/KamarDetailPage";
 import { KamarListPage } from "./pages/KamarListPage";
+import { KasPage } from "./pages/KasPage";
+import { KuitansiPublicPage } from "./pages/KuitansiPublicPage";
 import { MasukPage } from "./pages/MasukPage";
-import { TahapBerikutnyaPage } from "./pages/TahapBerikutnyaPage";
 
 function OwnerWorkspace() {
   const { user, demoMode, serverDateIso } = useAuth();
@@ -19,8 +20,8 @@ function OwnerWorkspace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadBeranda = useCallback(async () => {
-    setLoading(true);
+  const loadBeranda = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const result = await fetchBeranda();
@@ -32,7 +33,7 @@ function OwnerWorkspace() {
           : "Tidak dapat terhubung ke server BantuKos. Pastikan server lokal aktif."
       );
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -59,22 +60,25 @@ function OwnerWorkspace() {
               data={data}
               loading={loading}
               error={error}
-              onRetry={loadBeranda}
+              onRetry={() => void loadBeranda(Boolean(data))}
             />
           }
         />
         <Route
           path="/kamar"
-          element={<KamarListPage onRoomsChanged={() => void loadBeranda()} />}
+          element={<KamarListPage onRoomsChanged={() => void loadBeranda(true)} />}
         />
         <Route
           path="/kamar/:id"
-          element={<KamarDetailPage onRoomsChanged={() => void loadBeranda()} />}
+          element={<KamarDetailPage onRoomsChanged={() => void loadBeranda(true)} />}
         />
-        <Route path="/kas" element={<TahapBerikutnyaPage section="kas" />} />
+        <Route
+          path="/kas"
+          element={<KasPage onCashChanged={() => void loadBeranda(true)} />}
+        />
         <Route
           path="/akun"
-          element={<AkunPage onProfileUpdated={() => void loadBeranda()} />}
+          element={<AkunPage onProfileUpdated={() => void loadBeranda(true)} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -97,6 +101,9 @@ function AppRoutes() {
 
   return (
     <Routes>
+      {/* Rute Kuitansi Publik tanpa login (FR-10) */}
+      <Route path="/kuitansi/:kode" element={<KuitansiPublicPage />} />
+
       {/* Rute Aktivasi Pasca-Bayar & Pemulihan PIN selalu dapat dibuka */}
       <Route path="/aktivasi" element={<AktivasiPage />} />
 

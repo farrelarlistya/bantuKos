@@ -1,17 +1,28 @@
 import {
   ActivationInspectResponseSchema,
   AuthSessionResponseSchema,
+  CashLedgerMonthlyResponseSchema,
+  CreateExpenseResponseSchema,
   DashboardBerandaResponseSchema,
   KosProfileResponseSchema,
+  PublicReceiptDetailSchema,
+  ReceiptDetailSchema,
+  RecordRentPaymentResponseSchema,
   RoomDetailResponseSchema,
   RoomListResponseSchema,
   type ActivationInspectResponse,
   type AuthSessionResponse,
+  type CashLedgerMonthlyResponse,
   type ChangePinRequest,
   type CompleteActivationRequest,
+  type CreateExpenseRequest,
+  type CreateExpenseResponse,
   type DashboardBerandaResponse,
   type KosProfileResponse,
   type LoginRequest,
+  type PublicReceiptDetail,
+  type ReceiptDetail,
+  type RecordRentPaymentResponse,
   type RoomDetailResponse,
   type RoomListResponse,
   type RoomMutationInput,
@@ -282,4 +293,75 @@ export async function moveOutTenant(
     },
     "Gagal mencatat penghuni pindah keluar."
   );
+}
+
+// ==========================================
+// API M3: Pembayaran Lunas, Kuitansi PDF, & Buku Kas
+// ==========================================
+
+export async function recordRoomPayment(
+  roomId: string,
+  billingPeriod?: string
+): Promise<RecordRentPaymentResponse> {
+  const raw = await requestJson<unknown>(
+    `/api/rooms/${encodeURIComponent(roomId)}/pay`,
+    {
+      method: "POST",
+      body: JSON.stringify(billingPeriod ? { billingPeriod } : {}),
+    },
+    "Gagal mencatat pembayaran lunas. Silakan coba lagi."
+  );
+  return RecordRentPaymentResponseSchema.parse(raw);
+}
+
+export async function fetchReceiptDetail(code: string): Promise<ReceiptDetail> {
+  const raw = await requestJson<unknown>(
+    `/api/receipts/${encodeURIComponent(code)}`,
+    { method: "GET" },
+    "Gagal memuat data kuitansi."
+  );
+  return ReceiptDetailSchema.parse(raw);
+}
+
+export async function fetchPublicReceipt(code: string): Promise<PublicReceiptDetail> {
+  const raw = await requestJson<unknown>(
+    `/api/public/receipts/${encodeURIComponent(code)}`,
+    { method: "GET" },
+    "Nomor kuitansi tidak ditemukan. Periksa kembali tautan yang Anda terima."
+  );
+  return PublicReceiptDetailSchema.parse(raw);
+}
+
+export function getOwnerReceiptPdfUrl(code: string, download = false): string {
+  const base = `/api/receipts/${encodeURIComponent(code)}/pdf`;
+  return download ? `${base}?download=1` : base;
+}
+
+export function getPublicReceiptPdfUrl(code: string, download = false): string {
+  const base = `/api/public/receipts/${encodeURIComponent(code)}/pdf`;
+  return download ? `${base}?download=1` : base;
+}
+
+export async function fetchMonthlyCash(period?: string): Promise<CashLedgerMonthlyResponse> {
+  const qs = period ? `?period=${encodeURIComponent(period)}` : "";
+  const raw = await requestJson<unknown>(
+    `/api/cash${qs}`,
+    { method: "GET" },
+    "Gagal memuat Buku Kas Kos. Silakan coba muat ulang."
+  );
+  return CashLedgerMonthlyResponseSchema.parse(raw);
+}
+
+export async function createCashExpense(
+  input: CreateExpenseRequest
+): Promise<CreateExpenseResponse> {
+  const raw = await requestJson<unknown>(
+    "/api/cash/expenses",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    "Gagal mencatat pengeluaran kas. Periksa kembali isian Anda."
+  );
+  return CreateExpenseResponseSchema.parse(raw);
 }

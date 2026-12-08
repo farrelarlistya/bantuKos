@@ -53,3 +53,34 @@ export function buildRentReminderWaUrl(
   const message = buildRentReminderMessage(params);
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
+
+export interface ReceiptShareParams {
+  tenantName: string;
+  roomCode: string;
+  kosName: string;
+  billingPeriod: string;
+  amount: number;
+  receiptCode: string;
+  receiptUrl: string;
+}
+
+export function buildReceiptShareMessage(params: ReceiptShareParams): string {
+  const monthLabel = formatMonthYearId(params.billingPeriod);
+  const amountText = formatRupiah(params.amount);
+
+  return [
+    `Halo ${params.tenantName}, terima kasih sudah melunasi sewa Kamar ${params.roomCode} (${params.kosName}) untuk bulan ${monthLabel} sebesar ${amountText}.`,
+    "",
+    `Nomor Kuitansi: ${params.receiptCode}`,
+    `Lihat & unduh kuitansi PDF resmi di sini: ${params.receiptUrl}`,
+  ].join("\n");
+}
+
+export function buildReceiptShareWaUrl(
+  tenantWhatsapp: string,
+  params: ReceiptShareParams
+): string {
+  const normalized = normalizeWhatsapp(tenantWhatsapp);
+  const message = buildReceiptShareMessage(params);
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}

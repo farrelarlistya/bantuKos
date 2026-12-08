@@ -1,6 +1,33 @@
 export type CashEntryDirection = "IN" | "OUT";
 export type CashEntryType = "INCOME" | "EXPENSE";
 
+export type ExpenseCategory =
+  | "SERVIS_PERBAIKAN"
+  | "LISTRIK_UMUM"
+  | "KEBERSIHAN_SAMPAH"
+  | "LAINNYA";
+
+export type CashCategory = "SEWA_KAMAR" | ExpenseCategory | "KOREKSI_BATAL";
+
+export const EXPENSE_CATEGORY_OPTIONS: ReadonlyArray<{
+  value: ExpenseCategory;
+  label: string;
+}> = [
+  { value: "SERVIS_PERBAIKAN", label: "Servis & Perbaikan" },
+  { value: "LISTRIK_UMUM", label: "Listrik Umum" },
+  { value: "KEBERSIHAN_SAMPAH", label: "Kebersihan / Sampah" },
+  { value: "LAINNYA", label: "Lainnya" },
+];
+
+export const CASH_CATEGORY_LABELS: Record<CashCategory, string> = {
+  SEWA_KAMAR: "Sewa Kamar",
+  SERVIS_PERBAIKAN: "Servis & Perbaikan",
+  LISTRIK_UMUM: "Listrik Umum",
+  KEBERSIHAN_SAMPAH: "Kebersihan / Sampah",
+  LAINNYA: "Lainnya",
+  KOREKSI_BATAL: "Koreksi Pembatalan",
+};
+
 export interface CashEntryLike {
   type: CashEntryType;
   direction: CashEntryDirection;

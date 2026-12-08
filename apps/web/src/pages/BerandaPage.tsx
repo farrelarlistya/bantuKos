@@ -7,6 +7,7 @@ import {
   formatRupiah,
   type DashboardBerandaResponse,
   type DashboardRoomItem,
+  type ReceiptDetail,
 } from "@bantukos/shared";
 import {
   AlertCircle,
@@ -28,6 +29,8 @@ import {
   Modal,
   useToast,
 } from "../components/ui";
+import { ReceiptActionModal } from "../components/ReceiptActionModal";
+import { ApiError, recordRoomPayment } from "../lib/api";
 
 export interface BerandaPageProps {
   data: DashboardBerandaResponse | null;
@@ -43,6 +46,8 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
   const [otherRoomsOpen, setOtherRoomsOpen] = useState(false);
   const [waRoom, setWaRoom] = useState<DashboardRoomItem | null>(null);
   const [payRoom, setPayRoom] = useState<DashboardRoomItem | null>(null);
+  const [payLoading, setPayLoading] = useState(false);
+  const [createdReceipt, setCreatedReceipt] = useState<ReceiptDetail | null>(null);
 
   const handleCopyWaMessage = useCallback(async () => {
     if (!waRoom || !data || !waRoom.activeTenantName) return;
@@ -62,15 +67,30 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
     }
   }, [data, showToast, waRoom]);
 
-  const handleConfirmPaidPreview = useCallback(() => {
-    if (!payRoom) return;
-    const code = payRoom.code;
-    setPayRoom(null);
-    showToast(
-      `Konfirmasi Kamar ${code} siap. Pencatatan permanen & Kuitansi PDF aktif di Tahap M3.`,
-      "info"
-    );
-  }, [payRoom, showToast]);
+  const handleConfirmPaid = useCallback(async () => {
+    if (!payRoom || !data) return;
+    setPayLoading(true);
+    try {
+      const result = await recordRoomPayment(payRoom.id, data.billingPeriod);
+      setPayRoom(null);
+      setCreatedReceipt(result.receipt);
+      showToast(result.message, "success");
+      onRetry();
+    } catch (err) {
+      setPayRoom(null);
+      showToast(
+        err instanceof ApiError
+          ? err.message
+          : "Gagal mencatat pembayaran lunas. Silakan coba lagi.",
+        "warning"
+      );
+      if (err instanceof ApiError && err.status === 409) {
+        onRetry();
+      }
+    } finally {
+      setPayLoading(false);
+    }
+  }, [data, onRetry, payRoom, showToast]);
 
   useEffect(() => {
     if (data?.kos.name) {
@@ -213,10 +233,10 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
       {/* One UI 8 Widget Bento Row: Hero Dark Cashbook + 2 Quick-Glance Squircle Tiles */}
       <section
         aria-label="Ringkasan kos bulan ini"
-        className="grid grid-cols-2 gap-2.5 md:grid-cols-12 md:gap-3.5"
+        className="grid grid-cols-2 gap-2.5 lg:grid-cols-12 lg:gap-3.5"
       >
         {/* Hero Dark Cashbook Widget */}
-        <div className="bg-hero-ledger col-span-2 flex flex-col justify-between gap-2.5 rounded-[28px] p-5 shadow-hero md:col-span-6 md:px-6 md:py-5">
+        <div className="bg-hero-ledger col-span-2 flex flex-col justify-between gap-2.5 rounded-[28px] p-5 shadow-hero lg:col-span-6 lg:px-6 lg:py-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[13px] font-semibold tracking-[0.015em] text-[#c8c0b4]">
               Kas Bulan Ini
@@ -273,46 +293,46 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
         </div>
 
         {/* Squircle Tile 1: Jatuh Tempo */}
-        <div className="glass-card col-span-1 flex flex-col justify-between gap-3 rounded-[24px] p-4 md:col-span-3 md:rounded-[26px] md:p-5">
+        <div className="glass-card col-span-1 flex flex-col justify-between gap-3 rounded-[24px] p-4 lg:col-span-3 lg:rounded-[26px] lg:p-5">
           <div className="flex items-center justify-between gap-2">
             <span
               aria-hidden="true"
-              className="room-badge-overdue flex h-9 w-9 items-center justify-center rounded-full md:h-10 md:w-10"
+              className="room-badge-overdue flex h-9 w-9 items-center justify-center rounded-full lg:h-10 lg:w-10"
             >
               <AlertCircle className="h-[18px] w-[18px]" strokeWidth={2} />
             </span>
-            <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-danger md:text-[34px]">
+            <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-danger lg:text-[34px]">
               {summary.overdueCount}
             </span>
           </div>
           <div>
-            <p className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary md:text-base">
+            <p className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary lg:text-base">
               Jatuh Tempo
             </p>
-            <p className="font-num mt-0.5 text-sm font-semibold tracking-[-0.01em] text-status-danger md:text-[15px]">
+            <p className="font-num mt-0.5 text-sm font-semibold tracking-[-0.01em] text-status-danger lg:text-[15px]">
               {formatRupiah(overdueSum)}
             </p>
           </div>
         </div>
 
         {/* Squircle Tile 2: Segera (H-3) */}
-        <div className="glass-card col-span-1 flex flex-col justify-between gap-3 rounded-[24px] p-4 md:col-span-3 md:rounded-[26px] md:p-5">
+        <div className="glass-card col-span-1 flex flex-col justify-between gap-3 rounded-[24px] p-4 lg:col-span-3 lg:rounded-[26px] lg:p-5">
           <div className="flex items-center justify-between gap-2">
             <span
               aria-hidden="true"
-              className="room-badge-due-soon flex h-9 w-9 items-center justify-center rounded-full md:h-10 md:w-10"
+              className="room-badge-due-soon flex h-9 w-9 items-center justify-center rounded-full lg:h-10 lg:w-10"
             >
               <Clock className="h-[18px] w-[18px]" strokeWidth={2} />
             </span>
-            <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-warning md:text-[34px]">
+            <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-warning lg:text-[34px]">
               {summary.dueSoonCount}
             </span>
           </div>
           <div>
-            <p className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary md:text-base">
+            <p className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary lg:text-base">
               Segera (H-3)
             </p>
-            <p className="font-num mt-0.5 text-sm font-semibold tracking-[-0.01em] text-status-warning md:text-[15px]">
+            <p className="font-num mt-0.5 text-sm font-semibold tracking-[-0.01em] text-status-warning lg:text-[15px]">
               {formatRupiah(dueSoonSum)}
             </p>
           </div>
@@ -434,6 +454,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                 Kamar lainnya
               </span>
               <span className="text-[13px] font-medium text-ink-secondary">
+                {summary.paidCount > 0 ? `${summary.paidCount} lunas · ` : ""}
                 {summary.scheduledCount} terjadwal · {summary.vacantRooms} kosong
               </span>
             </div>
@@ -561,7 +582,8 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
         title="Catat Pembayaran Lunas?"
         confirmLabel="Ya, Catat Lunas"
         cancelLabel="Batal"
-        onConfirm={handleConfirmPaidPreview}
+        loading={payLoading}
+        onConfirm={() => void handleConfirmPaid()}
         onClose={() => setPayRoom(null)}
       >
         {payRoom ? (
@@ -575,12 +597,19 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
               </p>
             </div>
             <p className="text-sm text-ink-secondary">
-              Nomor kuitansi resmi dan catatan kas masuk akan diterbitkan otomatis saat
-              pencatatan diaktifkan di Tahap M3.
+              Nomor kuitansi PDF resmi dan catatan kas masuk akan langsung diterbitkan di
+              Buku Kas Kos.
             </p>
           </div>
         ) : null}
       </ConfirmDialog>
+
+      {/* Modal Sukses & Kirim Kuitansi PDF */}
+      <ReceiptActionModal
+        receipt={createdReceipt}
+        justRecorded
+        onClose={() => setCreatedReceipt(null)}
+      />
     </div>
   );
 }
@@ -609,12 +638,12 @@ function OneUiRoomRow({
     : `${room.dueLabel.replace("Segera (", "").replace(")", "")} · ${room.dueDetailText}`;
 
   return (
-    <article className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-between md:gap-4 md:px-5 md:py-3.5">
+    <article className="flex flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-5 lg:py-3.5">
       {/* Left: Circular Room Badge + Tenant Info + Mobile Rent */}
       <button
         type="button"
         onClick={onOpenDetail}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left transition-opacity hover:opacity-80 md:gap-3.5"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left transition-opacity hover:opacity-80 lg:gap-3.5"
       >
         <span
           className={`font-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tracking-[0.02em] ${
@@ -634,26 +663,26 @@ function OneUiRoomRow({
             }`}
           >
             <span>{dueSubtitle}</span>
-            <span className="hidden lg:inline"> · {room.floorLabel}</span>
+            <span className="hidden xl:inline"> · {room.floorLabel}</span>
           </p>
         </div>
 
-        <p className="font-num shrink-0 text-base font-semibold tracking-[-0.015em] text-ink-primary md:hidden">
+        <p className="font-num shrink-0 text-base font-semibold tracking-[-0.015em] text-ink-primary lg:hidden">
           {formatRupiah(room.monthlyRent)}
         </p>
       </button>
 
       {/* Desktop Aligned Vertical Rupiah Column */}
-      <p className="font-num hidden w-31 shrink-0 text-right text-[17px] font-semibold tracking-[-0.015em] text-ink-primary md:block">
+      <p className="font-num hidden w-31 shrink-0 text-right text-[17px] font-semibold tracking-[-0.015em] text-ink-primary lg:block">
         {formatRupiah(room.monthlyRent)}
       </p>
 
       {/* One UI 8 Full-Pill Action Buttons */}
-      <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0 md:items-center">
+      <div className="grid grid-cols-2 gap-2 lg:flex lg:shrink-0 lg:items-center">
         <button
           type="button"
           onClick={onSendWa}
-          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors md:w-29 ${
+          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors lg:w-29 ${
             isOverdue
               ? "bg-brand-forest-soft text-brand-forest hover:bg-brand-forest hover:text-white"
               : "bg-bg-page text-ink-primary hover:bg-bg-surface"
@@ -667,7 +696,7 @@ function OneUiRoomRow({
           type="button"
           disabled={disabled}
           onClick={onMarkPaid}
-          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 md:w-35.5 ${
+          className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 lg:w-35.5 ${
             isOverdue
               ? "bg-brand-forest text-white hover:bg-brand-forest-hover"
               : "border border-brand-forest bg-bg-card text-brand-forest hover:bg-brand-forest-soft"
