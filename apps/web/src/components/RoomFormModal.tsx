@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   formatWhatsappLocal,
   RoomMutationInputSchema,
@@ -56,18 +56,25 @@ export function RoomFormModal({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const initialValuesRef = useRef(initialValues);
+  initialValuesRef.current = initialValues;
+  const defaultOccupancyRef = useRef(defaultOccupancy);
+  defaultOccupancyRef.current = defaultOccupancy;
+
   useEffect(() => {
     if (!open) return;
-    if (initialValues) {
-      setCode(initialValues.code);
-      setFloorLabel(initialValues.floorLabel);
-      setMonthlyRentText(String(initialValues.monthlyRent));
-      setDueDayText(String(initialValues.dueDay));
-      setOccupancyStatus(defaultOccupancy ?? initialValues.occupancyStatus);
-      setTenantName(initialValues.activeTenantName ?? "");
+    const init = initialValuesRef.current;
+    const defOcc = defaultOccupancyRef.current;
+    if (init) {
+      setCode(init.code);
+      setFloorLabel(init.floorLabel);
+      setMonthlyRentText(String(init.monthlyRent));
+      setDueDayText(String(init.dueDay));
+      setOccupancyStatus(defOcc ?? init.occupancyStatus);
+      setTenantName(init.activeTenantName ?? "");
       setTenantWhatsapp(
-        initialValues.activeTenantWhatsapp
-          ? formatWhatsappLocal(initialValues.activeTenantWhatsapp)
+        init.activeTenantWhatsapp
+          ? formatWhatsappLocal(init.activeTenantWhatsapp)
           : ""
       );
     } else {
@@ -75,14 +82,14 @@ export function RoomFormModal({
       setFloorLabel("Lantai 1");
       setMonthlyRentText("");
       setDueDayText("10");
-      setOccupancyStatus(defaultOccupancy);
+      setOccupancyStatus(defOcc);
       setTenantName("");
       setTenantWhatsapp("");
     }
     setFieldErrors({});
     setFormError(null);
     setSubmitting(false);
-  }, [open, initialValues, defaultOccupancy]);
+  }, [open]);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
