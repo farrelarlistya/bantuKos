@@ -154,6 +154,11 @@ Semua token berikut didefinisikan sekali pada berkas CSS tema utama `apps/web/sr
 1. Tanpa BottomNav pemilik; kartu kuitansi resmi di tengah layar (`max-w-md`) dengan cap hijau **LUNAS** atau cap merah **DIBATALKAN**.
 2. Satu tombol kapsul utama **Unduh Kuitansi PDF** (`48px`).
 
+### F. Gerbang Masuk (`/masuk`) & Aktivasi Pasca-Bayar (`/aktivasi`)
+1. Tanpa BottomNav; tata letak kartu squircle terpusat (`max-w-md`) dengan wordmark `bantukos-wordmark.png` di atasnya dan tanpa eyebrow dekoratif.
+2. **`/masuk`:** Formulir Nomor WhatsApp + PIN 6 angka (`Field`), tombol kapsul **Masuk**, kontrol sekunder tertutup/ringkas untuk **Lupa PIN** (tautan email sekali klik atau bantuan WA Admin), serta tautan tenang menuju `LandingPage` bagi pengguna yang belum berlangganan (tidak ada tombol daftar mandiri di PWA).
+3. **`/aktivasi`:** Halaman tujuan tombol dari email konfirmasi `LandingPage` (`/aktivasi?token=...`). Menampilkan Nomor WA terdaftar, langkah ringkas **Buat PIN 6 Angka** (hanya muncul bila PIN belum diatur), dan formulir singkat **Profil Kos Awal** (Nama Kos, Alamat Singkat, Model Listrik) sebelum langsung masuk ke Beranda. Bila token kedaluwarsa atau sudah dipakai, tampilkan `EmptyState` ramah dengan tombol minta tautan baru atau kembali ke `/masuk`.
+
 ---
 
 ## 6. Spesifikasi Tata Letak Kuitansi PDF (PDFKit)

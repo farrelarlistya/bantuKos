@@ -63,14 +63,14 @@ Fitur berikut sengaja dikeluarkan dari versi ini agar aplikasi tetap ringkas sep
 
 ## 3. Matriks Peran, Hak Akses, & Akun Demo
 
-**Tahap terkait:** M1 (seed akun), M2 (login, daftar, dan proteksi peran), M4 (panel admin), M5 (verifikasi lintas peran).
+**Tahap terkait:** M1 (seed akun), M2 (masuk, aktivasi pasca-bayar, dan proteksi peran), M4 (panel admin), M5 (verifikasi lintas peran).
 
 ### Matriks Peran & Hak Akses
 
 | Peran | Ruang Lingkup Akses | Pembatasan Server |
 | :--- | :--- | :--- |
 | **Tamu / Publik (Penghuni)** | Membuka halaman verifikasi kuitansi publik (`/kuitansi/:kode`) dan mengunduh file PDF kuitansi tersebut. | Tidak boleh melihat data kamar lain, buku kas, atau profil akun pemilik. |
-| **Pemilik Kos (`OWNER`)** | Daftar atau masuk dengan Nomor WA dan PIN 6 angka, kelola 1 profil kos, kelola kamar dan penghuni, kirim tagihan WA, catat lunas, bagikan/unduh kuitansi PDF, catat pengeluaran kas, buat pembatalan koreksi, lihat laporan kas bulanan, dan ajukan perpanjangan paket. | Hanya boleh mengakses data milik kos sendiri. Saat masa paket habis, semua aksi tulis (tambah, ubah, catat bayar, catat kas) ditolak server dengan pesan ramah kecuali perpanjangan paket. |
+| **Pemilik Kos (`OWNER`)** | Aktivasi akun baru melalui tautan email pasca-pembayaran `LandingPage` (atur PIN 6 angka & profil kos awal) atau masuk harian dengan Nomor WA dan PIN 6 angka, kelola 1 profil kos, kelola kamar dan penghuni, kirim tagihan WA, catat lunas, bagikan/unduh kuitansi PDF, catat pengeluaran kas, buat pembatalan koreksi, lihat laporan kas bulanan, dan ajukan perpanjangan paket. | Hanya boleh mengakses data milik kos sendiri. Saat masa paket habis, semua aksi tulis (tambah, ubah, catat bayar, catat kas) ditolak server dengan pesan ramah kecuali perpanjangan paket. |
 | **Admin BantuKos (`ADMIN`)** | Masuk dengan Nomor WA dan PIN 6 angka, melihat daftar akun pemilik kos dan status masa aktif paket, membantu reset PIN 6 angka pemilik kos, serta mengaktifkan atau memperpanjang masa paket akun. | Tidak boleh mengubah atau menghapus catatan kas pribadi milik kos. |
 
 ### Akun Seed Demo (`DEMO_MODE=true`)
@@ -90,7 +90,7 @@ Setiap kebutuhan di bawah wajib terhubung ke satu tahap milestone dan memiliki b
 | Kode | Kebutuhan Fungsional | Tahap | Pelaku | Cara Membuktikan Berhasil |
 | :--- | :--- | :--- | :--- | :--- |
 | `FR-01` | **Pondasi PWA, Token Tema, 6 Komponen Dasar, & Seed Bersih:** Aplikasi dapat dipasang sebagai PWA (manifest + ikon + service worker dasar), menerapkan token desain, menyediakan komponen `Modal`, `ConfirmDialog`, `Toast`, `Skeleton`, `EmptyState`, `Field`, dan memuat 12 kamar Kos Melati Jaya dengan 0 transaksi. | M1 | Sistem | Build hijau, unit test kontrak lulus, seed menghasilkan 12 kamar + 0 pembayaran + 0 kas, halaman pondasi tampil tanpa error. |
-| `FR-02` | **Daftar & Masuk Akun WA + PIN 6 Angka:** Pengguna dapat mendaftar akun baru (nama, Nomor WA, email, PIN 6 angka, nama kos) atau masuk dengan Nomor WA dan PIN. Skema hashing PIN dan normalisasi nomor `62...` seragam dengan `LandingPage`. Tersedia pemulihan lewat tautan email (Adapter simulasi) dan tombol bantuan WA Admin. | M2 | Pemilik, Admin | Test integrasi daftar dari nol → masuk → keluar → gagal PIN salah → login tautan email simulasi → akun demo dengan PIN `123456` lulus. |
+| `FR-02` | **Aktivasi Akun Pasca-Bayar (`LandingPage`) & Masuk WA + PIN 6 Angka:** Pendaftaran dan pembayaran paket hanya dilakukan di `LandingPage` (Nama, Nomor WA, Email, pilihan paket); tidak ada pendaftaran gratis mandiri di PWA. Setelah pembayaran lunas, sistem otomatis membuat akun aktif dan mengirim email berisi Nomor WA terdaftar serta tombol masuk sekali klik menuju `/aktivasi` di PWA untuk mengatur PIN 6 angka (jika belum diatur) dan profil kos awal. Halaman `/masuk` dipakai untuk masuk harian dengan Nomor WA dan PIN 6 angka (normalisasi `62...` dan hashing `scrypt` seragam `LandingPage`), dilengkapi pemulihan Lupa PIN lewat tautan email (Adapter simulasi), tombol bantuan WA Admin, dan tautan ke `LandingPage` bagi pengguna yang belum berlangganan. Untuk uji mandiri lokal (`DEMO_MODE=true`), tersedia simulasi pembayaran lunas dari `LandingPage` agar seluruh alur aktivasi dapat diuji ujung ke ujung. | M2 | Pemilik, Admin | Test integrasi simulasi bayar lunas `LandingPage` → terbit akun & tautan email aktivasi → buka `/aktivasi` atur PIN & profil kos → keluar → masuk dengan WA + PIN → gagal PIN salah → login tautan pemulihan email simulasi → akun demo PIN `123456` lulus. |
 | `FR-03` | **Kelola Profil Kos (1 Kos per Akun):** Pemilik dapat mengubah nama kos, alamat singkat kos, model listrik (Token Mandiri / Masuk Harga Sewa), dan nama pemilik yang tertera di kuitansi. | M2 | Pemilik | Test API update profil kos dan verifikasi perubahan nama kos langsung muncul di Beranda dan kuitansi baru. |
 | `FR-04` | **Kelola Kamar & Penghuni Aktif (CRUD):** Pemilik dapat melihat, mencari, menyaring (Semua, Jatuh Tempo, Segera, Lunas, Kosong), menambah, mengubah, dan mengosongkan kamar. Kolom kamar meliputi kode kamar, harga sewa bulat Rupiah, nama penghuni, Nomor WA penghuni, dan tanggal jatuh tempo bulanan (1–28). | M2 | Pemilik | Test API & UI buat kamar baru, ubah harga sewa, validasi nomor WA dan tanggal 1–28, filter status akurat. |
 | `FR-05` | **Penghuni Pindah / Keluar dengan Arsip:** Pemilik dapat menandai penghuni pindah keluar dari kamar melalui konfirmasi in-app. Kamar berubah status menjadi Kosong siap diisi penghuni baru, sedangkan riwayat penghuni dan kuitansi lama tetap tersimpan dan bisa dibaca. | M2 | Pemilik | Test integrasi checkout penghuni → kamar menjadi kosong → penghuni baru masuk di kamar sama → kuitansi penghuni lama tetap utuh. |
@@ -128,9 +128,9 @@ Setiap kebutuhan di bawah wajib terhubung ke satu tahap milestone dan memiliki b
 ### Entitas Data Utama
 
 1. **`User` (Akun Pengguna — Selaras `LandingPage`)**
-   - `id`, `role` (`OWNER` | `ADMIN`), `name`, `whatsapp` (unik, format `62...`), `email` (unik, lowercase), `pinHash`, `pinSalt`, `plan` (`monthly` | `semiannual` | `annual`), `activeUntil` (DateTime), `createdAt`, `updatedAt`.
-2. **`MagicToken` (Tautan Pemulihan Email)**
-   - `token` (PK), `userId`, `expiresAt`, `usedAt`, `createdAt`.
+   - `id`, `role` (`OWNER` | `ADMIN`), `name`, `whatsapp` (unik, format `62...`), `email` (unik, lowercase), `pinHash` (nullable sebelum aktivasi PIN pertama kali), `pinSalt` (nullable sebelum aktivasi PIN pertama kali), `plan` (`monthly` | `semiannual` | `annual`), `activeUntil` (DateTime), `createdAt`, `updatedAt`.
+2. **`MagicToken` (Tautan Sekali Klik Email — Aktivasi & Pemulihan PIN)**
+   - `token` (PK), `userId`, `purpose` (`ACTIVATION` | `RECOVERY`), `expiresAt`, `usedAt`, `createdAt`.
 3. **`KosProfile` (1 Kos per Pemilik)**
    - `id`, `ownerId` (unik), `name` (contoh: `Kos Melati Jaya`), `address` (singkat untuk kepala kuitansi), `utilityModel` (`TOKEN_MANDIRI` | `MASUK_SEWA`), `createdAt`, `updatedAt`.
 4. **`Room` (Kamar Kos)**
@@ -214,7 +214,7 @@ Setiap kebutuhan di bawah wajib terhubung ke satu tahap milestone dan memiliki b
 
 ### Strategi Adapter Pihak Ketiga
 - **Pembayaran Paket (`PaymentGatewayAdapter`):** Mode `SIMULATION` (default lokal) langsung menyelesaikan perpanjangan paket untuk demo; siap diganti ke `MAYAR` saat kunci API diisi.
-- **Email Pemulihan PIN (`EmailAdapter`):** Mode `SIMULATION` mencatat tautan masuk ke log server dan menampilkannya di panel `/dev` agar mudah diuji lokal; siap diganti ke `RESEND` saat produksi.
+- **Email Aktivasi & Pemulihan PIN (`EmailAdapter`):** Mode `SIMULATION` mencatat tautan aktivasi akun pasca-bayar maupun tautan pemulihan Lupa PIN ke log server dan menampilkannya di panel `/dev` agar mudah diuji lokal; siap diganti ke `RESEND` saat produksi.
 
 ---
 
@@ -226,8 +226,8 @@ Setiap kebutuhan di bawah wajib terhubung ke satu tahap milestone dan memiliki b
 
 | Peran | Rute | Isi Ringkas & State Wajib |
 | :--- | :--- | :--- |
-| Publik | `/masuk` | Masuk dengan Nomor WA + PIN 6 angka, tautan Daftar Baru, dan tombol Lupa PIN (tautan email / WA Admin). Validasi `Field`. |
-| Publik | `/daftar` | Daftar akun pemilik baru sekaligus nama kos pertama. Validasi `Field`. |
+| Publik | `/masuk` | Masuk dengan Nomor WA + PIN 6 angka, tombol Lupa PIN (tautan email / WA Admin), serta tautan ke `LandingPage` bagi pengguna yang belum berlangganan (tanpa pendaftaran gratis di PWA). Validasi `Field`. |
+| Publik | `/aktivasi` | Halaman tujuan tombol email pasca-pembayaran `LandingPage` (`/aktivasi?token=...`). Memverifikasi token sekali pakai, menampilkan Nomor WA terdaftar, form buat PIN 6 angka (bila belum diatur), dan form ringkas profil kos awal sebelum langsung masuk ke Beranda. Punya `EmptyState` ramah bila tautan kedaluwarsa atau sudah dipakai. |
 | Publik | `/kuitansi/:kode` | Tampilan kuitansi resmi (cap LUNAS atau DIBATALKAN) dan tombol **Unduh PDF**. Punya `Skeleton` dan `EmptyState` bila kode tidak ditemukan. |
 | Pemilik | `/` (Beranda) | Header nama kos + spanduk masa paket (hanya muncul bila hampir habis/habis), 3 kartu ringkas (Jatuh Tempo, Lunas, Kas Bulan Ini), daftar cepat kamar perlu ditagih dengan tombol **Kirim WA** & **Catat Lunas**. Punya `Skeleton`, `EmptyState`, `ConfirmDialog`. |
 | Pemilik | `/kamar` | Pencarian + filter status, daftar kartu kamar (kode, penghuni, harga, status warna), tombol **Tambah Kamar**. Punya `Skeleton` dan `EmptyState`. |
@@ -235,7 +235,7 @@ Setiap kebutuhan di bawah wajib terhubung ke satu tahap milestone dan memiliki b
 | Pemilik | `/kas` | Pemilih bulan, 3 angka ringkas (Sewa Masuk, Pengeluaran, Untung Bersih), tombol **Catat Pengeluaran**, dan daftar catatan kas dengan tombol **Batalkan** (`ConfirmDialog` + alasan) untuk entri aktif. Punya `Skeleton` dan `EmptyState`. |
 | Pemilik | `/akun` | Profil kos (ubah nama/alamat/model listrik), status masa aktif paket & tombol **Perpanjang Paket**, ubah PIN 6 angka, dan tombol **Keluar**. |
 | Admin | `/admin` | Daftar akun pemilik kos, pencarian, status aktif/habis, tombol **Reset PIN** (`Modal`) dan **Perpanjang Paket** (`Modal`). Punya `Skeleton` dan `EmptyState`. |
-| Demo | `/dev` | Hanya aktif bila `DEMO_MODE=true`. Tombol geser tanggal (+1 hari, +3 hari, +30 hari, reset hari ini), tombol simulasi paket habis, kotak lihat tautan email pemulihan terakhir, dan tombol **Reset Demo ke 0 Transaksi** (`ConfirmDialog`). |
+| Demo | `/dev` | Hanya aktif bila `DEMO_MODE=true`. Tombol geser tanggal (+1 hari, +3 hari, +30 hari, reset hari ini), tombol simulasi pembayaran lunas dari `LandingPage` (terbitkan akun + tautan aktivasi email), tombol simulasi paket habis, kotak lihat tautan email aktivasi/pemulihan terakhir, dan tombol **Reset Demo ke 0 Transaksi** (`ConfirmDialog`). |
 
 ### Skenario Demo Ujung ke Ujung (Dari Kondisi 0 Transaksi)
 1. Buka aplikasi → masuk sebagai **Ibu Ratna** (`081234567890`, PIN `123456`).

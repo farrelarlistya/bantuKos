@@ -38,11 +38,12 @@ File PDF kuitansi dihasilkan langsung oleh `apps/api` memakai `PDFKit` (ukuran A
 
 **Alasan:** Menjamin rekam jejak kas jujur, mencegah kuitansi yang sudah beredar berbeda dengan data server, dan memastikan uji jatuh tempo serta paket habis bisa dibuktikan kapan saja tanpa menunggu waktu nyata.
 
-### 5. Keselarasan Skema Akun & Paket dengan `../LandingPage`
+### 5. Keselarasan Skema Akun, Aktivasi Pasca-Bayar, & Paket dengan `../LandingPage`
+- **Alur *Paid-Only Onboarding*:** Pendaftaran dan pembayaran paket hanya dilakukan di `../LandingPage` (Nama, Nomor WA, Email, pilihan paket). PWA tidak menyediakan pendaftaran mandiri gratis. Setelah pembayaran terkonfirmasi lunas, akun dibuat otomatis (dengan `pinHash`/`pinSalt` bernilai `null` bila pelanggan belum membuat PIN di halaman Terima Kasih) dan email konfirmasi mengirim tombol tautan sekali klik (*magic link* aktivasi) menuju `/aktivasi` di PWA untuk mengatur PIN 6 angka serta profil kos awal.
 - Nomor WhatsApp dinormalisasi ke awalan `62` (hanya digit).
 - PIN 6 angka di-hash dengan `crypto.scryptSync(pin, salt, 64)` memakai salt acak 16 byte.
 - Kode paket langganan memakai `monthly` (30 hari, Rp35.000), `semiannual` (180 hari, Rp165.000), dan `annual` (365 hari, Rp299.000 normal / Rp249.000 promo).
-- Layanan eksternal (Mayar & Resend Email) dibungkus melalui antarmuka Adapter yang berjalan dalam mode `SIMULATION` saat lokal.
+- Layanan eksternal (Mayar & Resend Email) dibungkus melalui antarmuka Adapter yang berjalan dalam mode `SIMULATION` saat lokal, termasuk simulasi konfirmasi bayar lunas dari `LandingPage` untuk menguji alur aktivasi lokal di PWA.
 
 **Alasan:** Memastikan akun yang mendaftar melalui `../LandingPage` dapat langsung disatukan ke database PWA BantuKos tanpa konversi ulang PIN atau format nomor.
 
