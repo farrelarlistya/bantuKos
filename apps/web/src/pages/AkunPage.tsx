@@ -169,8 +169,8 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
               isExpired
-                ? "bg-status-danger text-white"
-                : "bg-[#28231e] text-[#8cd1b5]"
+                ? "glass-on-dark-danger text-[#f4b6a4]"
+                : "glass-on-dark text-[#8cd1b5]"
             }`}
           >
             <ShieldCheck className="h-4 w-4" />
@@ -180,7 +180,7 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
       </section>
 
       {/* Formulir Profil Kos (FR-03) */}
-      <section className="rounded-[26px] bg-bg-card p-5 shadow-card md:p-6">
+      <section className="glass-card rounded-[26px] p-5 md:p-6">
         <h2 className="font-display text-lg font-bold tracking-[-0.015em] text-ink-primary">
           Profil Kos (Tampil di Beranda &amp; Kuitansi)
         </h2>
@@ -293,7 +293,7 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
       </section>
 
       {/* Keamanan & Sesi */}
-      <section className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+      <section className="glass-card overflow-hidden rounded-[26px]">
         <button
           type="button"
           onClick={() => {

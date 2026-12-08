@@ -129,7 +129,7 @@ export function KamarListPage({ onRoomsChanged }: KamarListPageProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari kode kamar, nama penghuni, atau lantai..."
             aria-label="Cari kamar"
-            className="min-h-12 w-full rounded-full bg-bg-card pr-11 pl-11 text-base text-ink-primary shadow-card placeholder:text-ink-secondary/75"
+            className="glass-pill min-h-12 w-full rounded-full pr-11 pl-11 text-base text-ink-primary placeholder:text-ink-secondary/75"
           />
           {searchQuery ? (
             <button
@@ -160,7 +160,7 @@ export function KamarListPage({ onRoomsChanged }: KamarListPageProps) {
                   className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${
                     active
                       ? "bg-brand-forest text-white shadow-card"
-                      : "bg-bg-card text-ink-secondary shadow-card hover:text-ink-primary"
+                      : "glass-pill text-ink-secondary hover:text-ink-primary"
                   }`}
                 >
                   {opt.label}
@@ -207,7 +207,7 @@ export function KamarListPage({ onRoomsChanged }: KamarListPageProps) {
           }}
         />
       ) : (
-        <section aria-label="Hasil daftar kamar" className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+        <section aria-label="Hasil daftar kamar" className="glass-card overflow-hidden rounded-[26px]">
           {rooms.map((room, index) => (
             <div key={room.id}>
               {index > 0 ? (
@@ -243,23 +243,28 @@ function getBadgeClasses(room: DashboardRoomItem): {
   switch (room.dueStatus) {
     case "OVERDUE":
       return {
-        circle: "bg-status-danger-bg text-status-danger",
-        pill: "bg-status-danger-bg text-status-danger",
+        circle: "room-badge-overdue",
+        pill: "bg-status-danger-bg/95 text-status-danger ring-1 ring-status-danger-border",
       };
     case "DUE_SOON":
       return {
-        circle: "bg-status-warning-bg text-status-warning",
-        pill: "bg-status-warning-bg text-status-warning",
+        circle: "room-badge-due-soon",
+        pill: "bg-status-warning-bg/95 text-status-warning ring-1 ring-status-warning-border",
       };
     case "PAID":
       return {
-        circle: "bg-brand-forest-soft text-brand-forest",
-        pill: "bg-brand-forest-soft text-brand-forest",
+        circle: "room-badge-paid",
+        pill: "bg-brand-forest-soft/95 text-brand-forest ring-1 ring-brand-forest-border",
+      };
+    case "VACANT":
+      return {
+        circle: "room-badge-vacant",
+        pill: "bg-white/80 text-ink-secondary ring-1 ring-border-strong/75",
       };
     default:
       return {
-        circle: "bg-bg-page text-ink-secondary",
-        pill: "bg-bg-page text-ink-secondary",
+        circle: "room-badge-scheduled",
+        pill: "bg-white/85 text-ink-primary ring-1 ring-border-strong/80",
       };
   }
 }

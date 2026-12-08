@@ -68,6 +68,12 @@
     margin: 0;
     min-height: 100dvh;
     background-color: var(--color-bg-page);
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(222, 192, 143, 0.34) 0%, rgba(222, 192, 143, 0) 42%),
+      radial-gradient(circle at 88% 16%, rgba(30, 77, 59, 0.14) 0%, rgba(30, 77, 59, 0) 40%),
+      radial-gradient(circle at 78% 84%, rgba(222, 192, 143, 0.26) 0%, rgba(222, 192, 143, 0) 44%),
+      radial-gradient(circle at 16% 82%, rgba(154, 61, 32, 0.08) 0%, rgba(154, 61, 32, 0) 38%);
+    background-attachment: fixed;
     color: var(--color-ink-primary);
   }
 
@@ -96,7 +102,165 @@
 }
 
 .bg-hero-ledger {
-  background: linear-gradient(145deg, #231f1b 0%, #141210 100%);
+  background:
+    radial-gradient(circle at 86% 12%, rgba(222, 192, 143, 0.28) 0%, rgba(222, 192, 143, 0) 50%),
+    radial-gradient(circle at 14% 92%, rgba(30, 77, 59, 0.32) 0%, rgba(30, 77, 59, 0) 52%),
+    linear-gradient(145deg, rgba(35, 31, 27, 0.92) 0%, rgba(20, 18, 16, 0.96) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 246, 230, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 236, 0.22),
+    var(--shadow-hero);
+}
+
+/* Aksen Glassmorphism One UI 8 — Frosted Warm Porcelain & Smoked Obsidian */
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 254, 251, 0.66) 0%,
+    rgba(255, 252, 247, 0.48) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(20, 18, 16, 0.04),
+    0 6px 24px -10px rgba(20, 18, 16, 0.12);
+}
+
+.glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 254, 251, 0.62) 0%,
+    rgba(255, 252, 247, 0.48) 100%
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(20, 18, 16, 0.05),
+    var(--shadow-floating-nav);
+}
+
+.glass-sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 254, 251, 0.52) 0%,
+    rgba(252, 249, 243, 0.36) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border-right: 1px solid rgba(216, 209, 197, 0.72);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.78),
+    10px 0 28px -18px rgba(20, 18, 16, 0.14);
+}
+
+.glass-sheet {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 254, 251, 0.82) 0%,
+    rgba(252, 249, 244, 0.72) 100%
+  );
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    var(--shadow-modal);
+}
+
+.glass-toast {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 25, 22, 0.72) 0%,
+    rgba(18, 16, 14, 0.82) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 248, 236, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 236, 0.18),
+    var(--shadow-modal);
+}
+
+.glass-pill {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 254, 251, 0.62) 0%,
+    rgba(255, 252, 247, 0.44) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 4px 14px -6px rgba(20, 18, 16, 0.1);
+}
+
+.glass-on-dark {
+  background-color: rgba(255, 250, 242, 0.12);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 246, 230, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 242, 0.18);
+}
+
+.glass-on-dark-danger {
+  background-color: rgba(209, 98, 64, 0.22);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(244, 182, 164, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 214, 0.18);
+}
+
+/* Medali Kode Kamar — kontras tinggi, taktil, & menonjol di atas permukaan kaca */
+.room-badge-overdue {
+  background: linear-gradient(145deg, #bc4d2b 0%, #8f3519 100%);
+  color: #fffaf6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 0 0 2px rgba(255, 255, 255, 0.72),
+    0 5px 14px -4px rgba(154, 61, 32, 0.45);
+}
+
+.room-badge-due-soon {
+  background: linear-gradient(145deg, #b37e37 0%, #7e5622 100%);
+  color: #fffdf8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 2px rgba(255, 255, 255, 0.72),
+    0 5px 14px -4px rgba(124, 86, 36, 0.42);
+}
+
+.room-badge-paid {
+  background: linear-gradient(145deg, #27664e 0%, #194433 100%);
+  color: #f4fbf8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 0 2px rgba(255, 255, 255, 0.72),
+    0 5px 14px -4px rgba(30, 77, 59, 0.42);
+}
+
+.room-badge-scheduled {
+  background: linear-gradient(145deg, #4b453e 0%, #2d2925 100%);
+  color: #faf6ef;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 0 2px rgba(255, 255, 255, 0.72),
+    0 5px 14px -4px rgba(24, 22, 20, 0.32);
+}
+
+.room-badge-vacant {
+  background: rgba(255, 254, 251, 0.92);
+  color: var(--color-ink-secondary);
+  border: 1.5px dashed rgba(122, 112, 100, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 10px -4px rgba(20, 18, 16, 0.14);
 }
 
 .shadow-card {

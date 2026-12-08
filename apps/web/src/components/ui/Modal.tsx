@@ -77,7 +77,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-bg-dark/45 p-4 backdrop-blur-[2px] sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-bg-dark/40 p-4 backdrop-blur-[6px] sm:items-center"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -89,7 +89,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full ${maxWidthClass} rounded-[26px] bg-bg-card p-6 shadow-modal`}
+        className={`glass-sheet w-full ${maxWidthClass} rounded-[26px] p-6`}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2

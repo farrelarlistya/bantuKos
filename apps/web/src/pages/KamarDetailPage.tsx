@@ -172,14 +172,25 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
   const { room, kos, tenantHistories, receipts, isReadOnly } = data;
   const isOccupied = room.occupancyStatus === "OCCUPIED";
 
-  const statusTone =
+  const badgeTone =
     room.dueStatus === "OVERDUE"
-      ? "bg-status-danger-bg text-status-danger"
+      ? "room-badge-overdue"
       : room.dueStatus === "DUE_SOON"
-        ? "bg-status-warning-bg text-status-warning"
+        ? "room-badge-due-soon"
         : room.dueStatus === "PAID"
-          ? "bg-brand-forest-soft text-brand-forest"
-          : "bg-bg-page text-ink-secondary";
+          ? "room-badge-paid"
+          : room.dueStatus === "VACANT"
+            ? "room-badge-vacant"
+            : "room-badge-scheduled";
+
+  const pillTone =
+    room.dueStatus === "OVERDUE"
+      ? "bg-status-danger-bg/95 text-status-danger ring-1 ring-status-danger-border"
+      : room.dueStatus === "DUE_SOON"
+        ? "bg-status-warning-bg/95 text-status-warning ring-1 ring-status-warning-border"
+        : room.dueStatus === "PAID"
+          ? "bg-brand-forest-soft/95 text-brand-forest ring-1 ring-brand-forest-border"
+          : "bg-white/85 text-ink-secondary ring-1 ring-border-strong/75";
 
   const waMessage =
     isOccupied && room.activeTenantName
@@ -221,13 +232,13 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
         <button
           type="button"
           onClick={() => navigate("/kamar")}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-bg-card px-4 text-sm font-semibold text-ink-primary shadow-card transition-colors hover:bg-bg-surface"
+          className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink-primary transition-colors hover:bg-bg-card"
         >
           <ArrowLeft className="h-4 w-4" />
           Daftar Kamar
         </button>
 
-        <span className="rounded-full bg-bg-card px-3.5 py-2 text-xs font-semibold text-ink-secondary shadow-card">
+        <span className="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold text-ink-secondary">
           {room.dueDetailText}
         </span>
       </div>
@@ -235,10 +246,10 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
       {/* Baris Bento Utama: Identitas & Penghuni (Kiri) + Sewa & Aksi (Kanan) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Kartu Kiri: Identitas Kamar & Data Penghuni */}
-        <section className="flex flex-col justify-between gap-5 rounded-[26px] bg-bg-card p-5 shadow-card md:p-6 lg:col-span-7">
+        <section className="glass-card flex flex-col justify-between gap-5 rounded-[26px] p-5 md:p-6 lg:col-span-7">
           <div className="flex items-center gap-4">
             <span
-              className={`font-num flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-base font-bold ${statusTone}`}
+              className={`font-num flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-base font-bold ${badgeTone}`}
             >
               {room.code}
             </span>
@@ -248,7 +259,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
                   Kamar {room.code}
                 </h1>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${statusTone}`}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${pillTone}`}
                 >
                   {room.dueLabel}
                 </span>
@@ -307,7 +318,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
               <p className="text-[13px] font-semibold tracking-[0.015em] text-[#c8c0b4]">
                 Sewa Bulanan
               </p>
-              <span className="rounded-full bg-[#28231e] px-3 py-1 text-xs font-semibold text-[#e8e3da]">
+              <span className="glass-on-dark rounded-full px-3 py-1 text-xs font-semibold text-[#e8e3da]">
                 {data.monthLabel}
               </span>
             </div>
@@ -340,7 +351,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
                       setEditDefaultOccupancy(room.occupancyStatus);
                       setEditOpen(true);
                     }}
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#2a2520] px-4 text-sm font-semibold text-[#f5f1ea] transition-colors hover:bg-[#38322c] disabled:opacity-50"
+                    className="glass-on-dark inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold text-[#f5f1ea] transition-colors hover:bg-white/15 disabled:opacity-50"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Ubah Kamar
@@ -353,7 +364,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
                       setMoveOutNote("");
                       setMoveOutOpen(true);
                     }}
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#3a221b] px-4 text-sm font-semibold text-[#f4b6a4] transition-colors hover:bg-[#4a2b22] disabled:opacity-50"
+                    className="glass-on-dark-danger inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold text-[#f4b6a4] transition-colors hover:bg-[#d16240]/30 disabled:opacity-50"
                   >
                     <DoorClosed className="h-3.5 w-3.5" />
                     Pindah
@@ -382,7 +393,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
                     setEditDefaultOccupancy(room.occupancyStatus);
                     setEditOpen(true);
                   }}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#2a2520] px-4 text-sm font-semibold text-[#f5f1ea] transition-colors hover:bg-[#38322c] disabled:opacity-50"
+                  className="glass-on-dark inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-[#f5f1ea] transition-colors hover:bg-white/15 disabled:opacity-50"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Ubah Info Kamar
@@ -396,7 +407,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
       {/* Baris Sekunder 2 Kolom: Arsip Penghuni & Riwayat Kuitansi (Tertutup bawaan) */}
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         {/* Arsip Penghuni Sebelumnya */}
-        <section className="overflow-hidden rounded-[24px] bg-bg-card shadow-card">
+        <section className="glass-card overflow-hidden rounded-[24px]">
           <button
             type="button"
             aria-expanded={archiveOpen}
@@ -462,7 +473,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
         </section>
 
         {/* Riwayat Kuitansi Kamar */}
-        <section className="overflow-hidden rounded-[24px] bg-bg-card shadow-card">
+        <section className="glass-card overflow-hidden rounded-[24px]">
           <button
             type="button"
             aria-expanded={receiptsOpen}

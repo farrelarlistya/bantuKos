@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-full bg-bg-dark py-3 pr-3 pl-4 text-sm font-medium tracking-[0.01em] text-ink-on-dark shadow-modal"
+            className="glass-toast pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-full py-3 pr-3 pl-4 text-sm font-medium tracking-[0.01em] text-ink-on-dark"
           >
             <div className="flex items-center gap-2.5">
               <span

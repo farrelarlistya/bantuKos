@@ -156,7 +156,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
           </p>
         </div>
 
-        <span className="hidden shrink-0 rounded-full bg-bg-card px-4 py-2 text-[13px] font-semibold tracking-[0.015em] text-ink-secondary shadow-card md:inline-flex">
+        <span className="glass-pill hidden shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold tracking-[0.015em] text-ink-secondary md:inline-flex">
           {dateLabel}
         </span>
       </header>
@@ -221,7 +221,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
             <p className="text-[13px] font-semibold tracking-[0.015em] text-[#c8c0b4]">
               Kas Bulan Ini
             </p>
-            <span className="rounded-full bg-[#28231e] px-3 py-1 text-xs font-semibold tracking-[0.015em] text-[#e8e3da]">
+            <span className="glass-on-dark rounded-full px-3 py-1 text-xs font-semibold tracking-[0.015em] text-[#e8e3da]">
               {data.monthLabel}
             </span>
           </div>
@@ -273,13 +273,13 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
         </div>
 
         {/* Squircle Tile 1: Jatuh Tempo */}
-        <div className="col-span-1 flex flex-col justify-between gap-3 rounded-[24px] bg-bg-card p-4 shadow-card md:col-span-3 md:rounded-[26px] md:p-5">
+        <div className="glass-card col-span-1 flex flex-col justify-between gap-3 rounded-[24px] p-4 md:col-span-3 md:rounded-[26px] md:p-5">
           <div className="flex items-center justify-between gap-2">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-status-danger-bg text-status-danger md:h-10 md:w-10"
+              className="room-badge-overdue flex h-9 w-9 items-center justify-center rounded-full md:h-10 md:w-10"
             >
-              <AlertCircle className="h-[18px] w-[18px]" strokeWidth={1.85} />
+              <AlertCircle className="h-[18px] w-[18px]" strokeWidth={2} />
             </span>
             <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-danger md:text-[34px]">
               {summary.overdueCount}
@@ -296,13 +296,13 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
         </div>
 
         {/* Squircle Tile 2: Segera (H-3) */}
-        <div className="col-span-1 flex flex-col justify-between gap-3 rounded-[24px] bg-bg-card p-4 shadow-card md:col-span-3 md:rounded-[26px] md:p-5">
+        <div className="glass-card col-span-1 flex flex-col justify-between gap-3 rounded-[24px] p-4 md:col-span-3 md:rounded-[26px] md:p-5">
           <div className="flex items-center justify-between gap-2">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-status-warning-bg text-status-warning md:h-10 md:w-10"
+              className="room-badge-due-soon flex h-9 w-9 items-center justify-center rounded-full md:h-10 md:w-10"
             >
-              <Clock className="h-[18px] w-[18px]" strokeWidth={1.85} />
+              <Clock className="h-[18px] w-[18px]" strokeWidth={2} />
             </span>
             <span className="font-num text-[30px] font-bold leading-none tracking-[-0.025em] text-status-warning md:text-[34px]">
               {summary.dueSoonCount}
@@ -354,7 +354,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                 </span>
               </div>
 
-              <div className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+              <div className="glass-card overflow-hidden rounded-[26px]">
                 {overdueRooms.map((room, index) => (
                   <div key={room.id}>
                     {index > 0 ? (
@@ -395,7 +395,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                 </span>
               </div>
 
-              <div className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+              <div className="glass-card overflow-hidden rounded-[26px]">
                 {dueSoonRooms.map((room, index) => (
                   <div key={room.id}>
                     {index > 0 ? (
@@ -427,7 +427,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
             type="button"
             aria-expanded={otherRoomsOpen}
             onClick={() => setOtherRoomsOpen((prev) => !prev)}
-            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[24px] bg-bg-card px-5 py-3.5 text-left shadow-card transition-colors hover:bg-bg-card/85"
+            className="glass-card flex min-h-14 w-full items-center justify-between gap-3 rounded-[24px] px-5 py-3.5 text-left transition-colors hover:bg-white/75"
           >
             <div className="flex flex-col gap-0.5 md:flex-row md:items-center md:gap-2.5">
               <span className="text-[15px] font-bold tracking-[-0.01em] text-ink-primary">
@@ -456,7 +456,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
           </button>
 
           {otherRoomsOpen ? (
-            <div className="overflow-hidden rounded-[26px] bg-bg-card shadow-card">
+            <div className="glass-card overflow-hidden rounded-[26px]">
               {otherRooms.map((room, index) => (
                 <div key={room.id}>
                   {index > 0 ? (
@@ -474,8 +474,10 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
                       <span
                         className={`font-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tracking-[0.02em] ${
                           room.dueStatus === "PAID"
-                            ? "bg-brand-forest-soft text-brand-forest"
-                            : "bg-bg-page text-ink-secondary"
+                            ? "room-badge-paid"
+                            : room.dueStatus === "VACANT"
+                              ? "room-badge-vacant"
+                              : "room-badge-scheduled"
                         }`}
                       >
                         {room.code}
@@ -492,10 +494,10 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
 
                     <div className="shrink-0 text-right">
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
                           room.dueStatus === "PAID"
-                            ? "bg-brand-forest-soft text-brand-forest"
-                            : "bg-bg-page text-ink-secondary"
+                            ? "bg-brand-forest-soft text-brand-forest ring-brand-forest-border"
+                            : "bg-white/80 text-ink-secondary ring-border-strong/70"
                         }`}
                       >
                         {room.dueLabel}
@@ -616,9 +618,7 @@ function OneUiRoomRow({
       >
         <span
           className={`font-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tracking-[0.02em] ${
-            isOverdue
-              ? "bg-status-danger-bg text-status-danger"
-              : "bg-status-warning-bg text-status-warning"
+            isOverdue ? "room-badge-overdue" : "room-badge-due-soon"
           }`}
         >
           {room.code}

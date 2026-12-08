@@ -27,9 +27,9 @@ export function AppShell({
   children,
 }: AppShellProps) {
   return (
-    <div className="min-h-dvh bg-bg-page text-ink-primary md:flex">
-      {/* Desktop / Tablet One UI 8 Seamless Navigation Rail (>= 768px) */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:bg-bg-page md:px-4 md:py-6">
+    <div className="min-h-dvh text-ink-primary md:flex">
+      {/* Desktop / Tablet One UI 8 Frosted Glass Sidebar (>= 768px) */}
+      <aside className="glass-sidebar hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:px-4 md:py-6">
         <div className="px-2 pb-5">
           <img
             src="/brand/bantukos-wordmark.png"
@@ -56,8 +56,8 @@ export function AppShell({
                 className={({ isActive }) =>
                   `flex min-h-12 items-center gap-3 rounded-full px-4.5 text-[15px] transition-all ${
                     isActive
-                      ? "bg-bg-card font-bold tracking-[-0.01em] text-brand-forest shadow-card"
-                      : "font-medium text-ink-secondary hover:bg-bg-card/60 hover:text-ink-primary"
+                      ? "glass-pill font-bold tracking-[-0.01em] text-brand-forest"
+                      : "font-medium text-ink-secondary hover:bg-white/45 hover:text-ink-primary"
                   }`
                 }
               >
@@ -69,7 +69,7 @@ export function AppShell({
         </nav>
 
         {demoMode ? (
-          <div className="mt-4 rounded-[22px] bg-bg-card p-4 shadow-card">
+          <div className="glass-card mt-4 rounded-[22px] p-4">
             <p className="text-xs font-bold tracking-[0.02em] text-status-warning">
               Mode Demo Aktif
             </p>
@@ -91,7 +91,7 @@ export function AppShell({
             className="h-[22px] w-auto object-contain"
           />
 
-          <span className="shrink-0 rounded-full bg-bg-card px-3.5 py-2 text-xs font-semibold tracking-[0.015em] text-ink-secondary shadow-card">
+          <span className="glass-pill shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold tracking-[0.015em] text-ink-secondary">
             {dateLabel}
           </span>
         </header>
@@ -106,7 +106,7 @@ export function AppShell({
           aria-label="Navigasi bawah"
           className="pointer-events-none fixed inset-x-4 bottom-4 z-30 md:hidden"
         >
-          <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-border-strong/80 bg-bg-card/95 p-1.5 shadow-floating-nav backdrop-blur-md">
+          <div className="glass-nav pointer-events-auto mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full p-1.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               return (

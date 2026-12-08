@@ -40,7 +40,7 @@ export function AdminPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-bg-page px-4 py-8 text-ink-primary">
+    <div className="min-h-dvh px-4 py-8 text-ink-primary">
       <div className="mx-auto max-w-2xl space-y-5">
         <header className="flex items-center justify-between gap-3">
           <img
@@ -51,7 +51,7 @@ export function AdminPage() {
           <button
             type="button"
             onClick={() => setLogoutOpen(true)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-bg-card px-4 text-sm font-semibold text-status-danger shadow-card hover:bg-status-danger-bg"
+            className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-status-danger hover:bg-status-danger-bg"
           >
             <LogOut className="h-4 w-4" />
             Keluar
@@ -74,7 +74,7 @@ export function AdminPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-[26px] bg-bg-card p-5 shadow-card">
+            <div className="glass-card rounded-[26px] p-5">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-forest-soft text-brand-forest">
                 <Users className="h-5 w-5" />
               </span>
@@ -86,7 +86,7 @@ export function AdminPage() {
               </p>
             </div>
 
-            <div className="rounded-[26px] bg-bg-card p-5 shadow-card">
+            <div className="glass-card rounded-[26px] p-5">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-status-warning-bg text-status-warning">
                 <ShieldCheck className="h-5 w-5" />
               </span>

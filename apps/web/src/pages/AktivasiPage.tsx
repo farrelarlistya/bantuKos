@@ -138,8 +138,8 @@ export function AktivasiPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-bg-page px-4 py-8">
-        <div className="w-full max-w-md space-y-4 rounded-[26px] bg-bg-card p-6 shadow-card">
+      <div className="flex min-h-dvh items-center justify-center px-4 py-8">
+        <div className="glass-card w-full max-w-md space-y-4 rounded-[26px] p-6">
           <SkeletonBlock className="mx-auto h-7 w-36" />
           <SkeletonBlock className="h-14 w-full rounded-2xl" />
           <SkeletonBlock className="h-12 w-full rounded-2xl" />
@@ -151,7 +151,7 @@ export function AktivasiPage() {
 
   if (inspectError || !info) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-bg-page px-4 py-8">
+      <div className="flex min-h-dvh items-center justify-center px-4 py-8">
         <div className="w-full max-w-md">
           <EmptyState
             icon={<AlertCircle className="h-6 w-6 text-status-danger" />}
@@ -172,7 +172,7 @@ export function AktivasiPage() {
       : "Aktifkan Akun BantuKos";
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-bg-page px-4 py-8 text-ink-primary">
+    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-8 text-ink-primary">
       <div className="w-full max-w-md space-y-4">
         <div className="flex flex-col items-center text-center">
           <img
@@ -185,7 +185,7 @@ export function AktivasiPage() {
           </h1>
         </div>
 
-        <section className="rounded-[26px] bg-bg-card p-6 shadow-card">
+        <section className="glass-card rounded-[26px] p-6">
           {/* Identitas Akun Terverifikasi dari LandingPage / Email */}
           <div className="mb-5 flex items-start gap-3 rounded-2xl bg-brand-forest-soft p-4 ring-1 ring-brand-forest-border">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-forest" />

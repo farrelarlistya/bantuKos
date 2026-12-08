@@ -87,7 +87,7 @@ function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-dvh bg-bg-page px-4 py-8">
+      <div className="min-h-dvh px-4 py-8">
         <div className="mx-auto max-w-4xl">
           <DashboardSkeleton />
         </div>

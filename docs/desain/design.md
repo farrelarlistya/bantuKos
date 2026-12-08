@@ -76,11 +76,12 @@ Semua token berikut didefinisikan sekali pada berkas CSS tema utama `apps/web/sr
 }
 ```
 
-### Catatan Kontras & Keterbacaan (WCAG AA)
+### Catatan Kontras, Keterbacaan (WCAG AA), & Aksen Glassmorphism
 - `--color-ink-secondary` (`#5a544c`) di atas `#f2efe9` dan `#ffffff` aman melampaui rasio `4,5:1`.
 - `--color-status-warning` (`#7c5624`) dan `--color-status-danger` (`#9a3d20`) terbaca tajam pada latar lembutnya untuk mata usia 45+.
 - Teks terang di atas kartu gelap (`#141210`) diberi kompensasi tracking `+0.01em`–`+0.015em` dan bobot minimal `Medium`/`SemiBold`.
 - Seluruh angka Rupiah memakai `.font-num` (`Outfit` dengan `font-variant-numeric: tabular-nums`) agar kolom nominal sejajar vertikal tanpa huruf nol bergaris.
+- **Aksen Glassmorphism One UI 8 (Frosted Warm Porcelain & Smoked Obsidian):** Latar kanvas `body` memakai gradasi atmosfer hangat halus (champagne, hijau hutan lembut, dan terakota tipis) sehingga permukaan kaca buram benar-benar membiaskan kedalaman warna tanpa mengurangi ketajaman baca. Token kaca terpusat di `theme.css`: `.glass-card` (kartu squircle utama & ubin ringkasan), `.glass-nav` (Floating Pill BottomNav), `.glass-sheet` (Modal/ConfirmDialog), `.glass-toast` (Toast gelap), `.glass-pill` (kapsul pencarian, filter, tanggal, kembali, tab aktif sidebar), serta `.glass-on-dark` / `.glass-on-dark-danger` (kapsul & tombol di atas `.bg-hero-ledger`). Kolom input formulir tetap memakai latar bersih solid agar isian teks terbaca tajam.
 
 ---
 
@@ -117,7 +118,7 @@ Semua token berikut didefinisikan sekali pada berkas CSS tema utama `apps/web/sr
 5. **`Field`:** Pembungkus input formulir berisi label jelas, input minimal tinggi `44px`, petunjuk singkat bila perlu, dan pesan kesalahan tepat di bawah kolom terkait.
 6. **`AppShell` (`Header` + `Floating Pill BottomNav` / `Seamless Rail`):**
    - Mobile (`< 768px`): Baris utilitas atas minimal (wordmark `bantukos-wordmark.png` + kapsul tanggal) + **Floating Pill Bottom Navigation Bar** melayang berisi 4 tab: **Beranda**, **Kamar**, **Kas**, **Akun** (tab aktif berada di dalam pil hijau lembut).
-   - Desktop (`>= 768px`): Navigasi kiri menyatu pada latar `#f2efe9` tanpa garis sekat kaku, memakai wordmark `bantukos-wordmark.png` di atas nama kos, tombol navigasi kapsul penuh (aktif terangkat dalam kartu putih), dan widget status demo ringkas.
+   - Desktop (`>= 768px`): Sidebar kaca buram (`.glass-sidebar`) dengan garis pembatas halus ke konten utama, memakai wordmark `bantukos-wordmark.png` di atas nama kos, tombol navigasi kapsul penuh (aktif memakai `.glass-pill`), dan widget status demo ringkas.
 
 ---
 

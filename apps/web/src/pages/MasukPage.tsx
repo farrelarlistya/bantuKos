@@ -143,7 +143,7 @@ export function MasukPage() {
   )}`;
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-bg-page px-4 py-8 text-ink-primary">
+    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-8 text-ink-primary">
       <div className="w-full max-w-md space-y-4">
         {/* Wordmark Utama */}
         <div className="flex flex-col items-center text-center">
@@ -158,7 +158,7 @@ export function MasukPage() {
         </div>
 
         {/* Kartu Squircle Login One UI 8 */}
-        <section className="rounded-[26px] bg-bg-card p-6 shadow-card">
+        <section className="glass-card rounded-[26px] p-6">
           <form onSubmit={handleLogin} className="space-y-4">
             <Field
               label="Nomor WhatsApp"
@@ -244,7 +244,7 @@ export function MasukPage() {
 
         {/* Pengalih Demo (Tertutup secara bawaan sesuai standar-ui.md) */}
         {demoMode ? (
-          <section className="rounded-[24px] bg-bg-card shadow-card">
+          <section className="glass-card rounded-[24px]">
             <button
               type="button"
               aria-expanded={demoOpen}
