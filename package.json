@@ -17,7 +17,8 @@
     "typecheck": "npm --workspace=@bantukos/shared run typecheck && npm --workspace=@bantukos/api run typecheck && npm --workspace=@bantukos/web run typecheck && npm --workspace=@bantukos/landing run typecheck",
     "test": "npm --workspace=@bantukos/shared run test",
     "verify:integration": "npm --workspace=@bantukos/api run verify:integration",
-    "verify:all": "npm run test && npm --workspace=@bantukos/api run verify:m2 && npm --workspace=@bantukos/api run verify:m3 && npm --workspace=@bantukos/api run verify:m4 && npm --workspace=@bantukos/api run verify:m5 && npm --workspace=@bantukos/api run verify:integration",
+    "verify:bonus": "npm --workspace=@bantukos/api run verify:bonus",
+    "verify:all": "npm run test && npm --workspace=@bantukos/api run verify:m2 && npm --workspace=@bantukos/api run verify:m3 && npm --workspace=@bantukos/api run verify:m4 && npm --workspace=@bantukos/api run verify:m5 && npm --workspace=@bantukos/api run verify:integration && npm --workspace=@bantukos/api run verify:bonus",
     "db:generate": "npm --workspace=@bantukos/api run db:generate",
     "db:push": "npm --workspace=@bantukos/api run db:push",
     "demo:reset": "npm --workspace=@bantukos/api run demo:reset"

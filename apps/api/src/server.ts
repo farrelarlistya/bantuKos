@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerBonusRoutes } from "./routes/bonuses.js";
 import { registerCashRoutes } from "./routes/cash.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
 import { registerDevRoutes } from "./routes/dev.js";
@@ -46,6 +47,7 @@ export async function buildServer() {
   await registerPaymentRoutes(app);
   await registerCashRoutes(app);
   await registerSubscriptionRoutes(app);
+  await registerBonusRoutes(app);
   await registerLandingRoutes(app);
   await registerDevRoutes(app);
 

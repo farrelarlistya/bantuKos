@@ -1,5 +1,6 @@
 import {
   ANNUAL_PROMO_PRICE_RUPIAH,
+  DEFAULT_FEATURE_FLAGS,
   formatRupiah,
   SUBSCRIPTION_PLANS,
   type PlanCode,
@@ -269,7 +270,10 @@ export const BONUSES_SECTION: {
   ],
 };
 
-export function getPricingPlans(promoActive: boolean): PricingPlan[] {
+export function getPricingPlans(
+  promoActive: boolean,
+  bonusesEnabled: boolean = DEFAULT_FEATURE_FLAGS.bonuses
+): PricingPlan[] {
   return [
     {
       id: "monthly",
@@ -288,8 +292,10 @@ export function getPricingPlans(promoActive: boolean): PricingPlan[] {
       durationLabel: "6 bulan",
       price: SUBSCRIPTION_PLANS.semiannual.priceRupiah,
       monthlyEquivalent: "Setara Rp27.500/bln",
-      summary: "Lebih hemat + gratis 3 panduan urus penghuni.",
-      includesBonus: true,
+      summary: bonusesEnabled
+        ? "Lebih hemat + gratis 3 panduan urus penghuni."
+        : "Lebih hemat untuk 6 bulan penuh, semua kamar tanpa batas.",
+      includesBonus: bonusesEnabled,
       isFeatured: false,
       buttonLabel: "Pilih Paket 6 Bulan Sekarang",
     },
@@ -302,8 +308,10 @@ export function getPricingPlans(promoActive: boolean): PricingPlan[] {
       monthlyEquivalent: promoActive
         ? "Cuma Rp20 ribuan/bln (kurang dari Rp700/hari)"
         : "Setara Rp24.900/bln",
-      summary: "Paling hemat + gratis 3 panduan urus penghuni.",
-      includesBonus: true,
+      summary: bonusesEnabled
+        ? "Paling hemat + gratis 3 panduan urus penghuni."
+        : "Paling hemat untuk 1 tahun penuh, semua kamar tanpa batas.",
+      includesBonus: bonusesEnabled,
       isFeatured: true,
       buttonLabel: promoActive
         ? "Ambil Paket 1 Tahun Sekarang"
@@ -335,12 +343,20 @@ export const GUARANTEE_COPY: {
   ],
 };
 
-export const DELIVERABLES_RECAP = [
-  "Akses penuh BantuKos untuk seluruh kamar kos Anda",
-  "Jatuh tempo, tagih WA 1 klik, kuitansi rapi, & kas terpisah",
-  "Gratis 3 panduan urus kos (Paket 6 Bulan & 1 Tahun)",
-  "Pendampingan awal lewat WA sampai siap pakai",
-];
+export function getDeliverablesRecap(
+  bonusesEnabled: boolean = DEFAULT_FEATURE_FLAGS.bonuses
+): string[] {
+  return [
+    "Akses penuh BantuKos untuk seluruh kamar kos Anda",
+    "Jatuh tempo, tagih WA 1 klik, kuitansi rapi, & kas terpisah",
+    ...(bonusesEnabled
+      ? ["Gratis 3 panduan urus kos (Paket 6 Bulan & 1 Tahun)"]
+      : []),
+    "Pendampingan awal lewat WA sampai siap pakai",
+  ];
+}
+
+export const DELIVERABLES_RECAP = getDeliverablesRecap(true);
 
 export const FAQ_ITEMS = [
   {

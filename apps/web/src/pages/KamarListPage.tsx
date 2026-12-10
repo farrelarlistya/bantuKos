@@ -21,6 +21,7 @@ import {
 } from "../components/ui";
 import { ReadOnlyBanner } from "../components/ReadOnlyBanner";
 import { RoomFormModal } from "../components/RoomFormModal";
+import { useAuth } from "../context/AuthContext";
 import { createRoom, fetchRooms } from "../lib/api";
 
 const FILTER_OPTIONS = [
@@ -39,6 +40,7 @@ export interface KamarListPageProps {
 
 export function KamarListPage({ onRoomsChanged }: KamarListPageProps) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const [data, setData] = useState<RoomListResponse | null>(null);
@@ -232,6 +234,7 @@ export function KamarListPage({ onRoomsChanged }: KamarListPageProps) {
         open={addModalOpen}
         title="Tambah Kamar Baru"
         submitLabel="Simpan Kamar"
+        utilityModel={user?.kos?.utilityModel}
         onClose={() => setAddModalOpen(false)}
         onSubmit={handleCreateRoom}
       />

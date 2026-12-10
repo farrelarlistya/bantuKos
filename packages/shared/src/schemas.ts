@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { DEFAULT_FEATURE_FLAGS, FeatureFlagsSchema } from "./features.js";
 import { isValidIndonesianWhatsapp, normalizeWhatsapp } from "./whatsapp.js";
 
 export const RoleSchema = z.enum(["OWNER", "ADMIN"]);
 export const PlanCodeSchema = z.enum(["monthly", "semiannual", "annual"]);
 export const UtilityModelSchema = z.enum(["TOKEN_MANDIRI", "MASUK_SEWA"]);
+export type UtilityModel = z.infer<typeof UtilityModelSchema>;
 export const RoomOccupancyStatusSchema = z.enum(["OCCUPIED", "VACANT"]);
 export const RoomDueStatusSchema = z.enum([
   "OVERDUE",
@@ -77,6 +79,7 @@ export const AuthSessionResponseSchema = z.object({
   demoMode: z.boolean(),
   serverDateIso: z.string(),
   user: AuthUserSchema,
+  features: FeatureFlagsSchema.default(DEFAULT_FEATURE_FLAGS),
 });
 
 export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>;
@@ -347,6 +350,7 @@ export const RoomListResponseSchema = z.object({
   billingPeriod: z.string(),
   monthLabel: z.string(),
   kosName: z.string(),
+  utilityModel: UtilityModelSchema.default("TOKEN_MANDIRI"),
   isReadOnly: z.boolean(),
   rooms: z.array(DashboardRoomItemSchema),
 });
@@ -418,6 +422,7 @@ export const ReceiptDetailSchema = z.object({
   kosName: z.string(),
   kosAddress: z.string(),
   ownerName: z.string(),
+  utilityModel: UtilityModelSchema.default("TOKEN_MANDIRI"),
 });
 
 export type ReceiptDetail = z.infer<typeof ReceiptDetailSchema>;
@@ -435,6 +440,7 @@ export const PublicReceiptDetailSchema = z.object({
   tenantName: z.string(),
   kosName: z.string(),
   kosAddress: z.string(),
+  utilityModel: UtilityModelSchema.default("TOKEN_MANDIRI"),
 });
 
 export type PublicReceiptDetail = z.infer<typeof PublicReceiptDetailSchema>;
@@ -489,6 +495,7 @@ export const CashLedgerMonthlyResponseSchema = z.object({
   monthLabel: z.string(),
   shortMonthLabel: z.string(),
   kosName: z.string(),
+  utilityModel: UtilityModelSchema.default("TOKEN_MANDIRI"),
   isReadOnly: z.boolean(),
   summary: z.object({
     rentIncome: z.number().int(),

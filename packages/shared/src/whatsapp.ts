@@ -32,14 +32,19 @@ export interface RentReminderParams {
   billingPeriod: string;
   monthlyRent: number;
   dueDay: number;
+  utilityModel?: "TOKEN_MANDIRI" | "MASUK_SEWA";
 }
 
 export function buildRentReminderMessage(params: RentReminderParams): string {
   const monthLabel = formatMonthYearId(params.billingPeriod);
   const rentText = formatRupiah(params.monthlyRent);
+  const kosContext =
+    params.utilityModel === "MASUK_SEWA"
+      ? `${params.kosName}, termasuk listrik`
+      : params.kosName;
 
   return [
-    `Halo ${params.tenantName}, izin mengingatkan jadwal sewa Kamar ${params.roomCode} (${params.kosName}) untuk bulan ${monthLabel} sebesar ${rentText} (jatuh tempo tanggal ${params.dueDay}).`,
+    `Halo ${params.tenantName}, izin mengingatkan jadwal sewa Kamar ${params.roomCode} (${kosContext}) untuk bulan ${monthLabel} sebesar ${rentText} (jatuh tempo tanggal ${params.dueDay}).`,
     "",
     "Kalau sudah transfer, kabari saya ya agar langsung saya catat dan kirimkan kuitansinya. Terima kasih.",
   ].join("\n");

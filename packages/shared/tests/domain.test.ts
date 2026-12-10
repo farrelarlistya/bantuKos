@@ -4,6 +4,9 @@ import {
   AdminResetPinRequestSchema,
   ANNUAL_PROMO_PRICE_RUPIAH,
   BillingPeriodSchema,
+  buildDefaultChecklistBonus,
+  buildDefaultElectronicsGuideBonus,
+  buildDefaultHouseRulesBonus,
   buildReceiptShareMessage,
   buildReceiptShareWaUrl,
   buildRentReminderMessage,
@@ -12,14 +15,23 @@ import {
   calculateExtendedActiveUntil,
   calculateRoomDueStatus,
   ChangePinRequestSchema,
+  ChecklistBonusContentSchema,
   CompleteActivationRequestSchema,
   CreateExpenseRequestSchema,
+  DEFAULT_FEATURE_FLAGS,
   DevShiftClockRequestSchema,
+  ElectronicsGuideBonusContentSchema,
   evaluateSubscriptionStatus,
   formatIsoDateInput,
   formatMonthYearId,
   formatRupiah,
   getBillingPeriod,
+  getCashCategoryLabel,
+  getExpenseCategoryOptions,
+  getUtilityReceiptNote,
+  getUtilityRoomRentHint,
+  hasBonusAccess,
+  HouseRulesBonusContentSchema,
   isValidIndonesianWhatsapp,
   LandingCheckoutRequestSchema,
   LoginRequestSchema,
@@ -27,8 +39,10 @@ import {
   PinSchema,
   RecordRentPaymentRequestSchema,
   RenewSubscriptionRequestSchema,
+  resolveBooleanFeatureFlag,
   resolveCheckoutPlanPrice,
   resolveEffectivePlan,
+  resolveFeatureFlags,
   RoomMutationInputSchema,
   shiftBillingPeriod,
   SimulateLandingPaymentRequestSchema,
@@ -486,5 +500,146 @@ describe("LandingPage checkout & promo pricing contracts", () => {
       variant: "a",
       ctaPosition: "cta_1_hero",
     });
+  });
+});
+
+describe("contextual utilityModel helpers (TOKEN_MANDIRI vs MASUK_SEWA)", () => {
+  it("formats receipt note, room rent hint, and cash category labels by utilityModel", () => {
+    expect(getUtilityReceiptNote("TOKEN_MANDIRI")).toBe(
+      "Sewa kamar (listrik token mandiri)"
+    );
+    expect(getUtilityReceiptNote("MASUK_SEWA")).toBe(
+      "Sewa kamar (termasuk listrik)"
+    );
+
+    expect(getUtilityRoomRentHint("TOKEN_MANDIRI")).toContain("di luar token listrik");
+    expect(getUtilityRoomRentHint("MASUK_SEWA")).toContain("sudah termasuk listrik");
+
+    expect(getCashCategoryLabel("LISTRIK_UMUM", "TOKEN_MANDIRI")).toBe(
+      "Listrik Lorong / Umum"
+    );
+    expect(getCashCategoryLabel("LISTRIK_UMUM", "MASUK_SEWA")).toBe(
+      "Tagihan Listrik Kos (PLN)"
+    );
+
+    const masukSewaOpts = getExpenseCategoryOptions("MASUK_SEWA");
+    expect(masukSewaOpts.find((o) => o.value === "LISTRIK_UMUM")?.label).toBe(
+      "Tagihan Listrik Kos (PLN)"
+    );
+  });
+
+  it("includes electricity context in WA reminder when utilityModel is MASUK_SEWA", () => {
+    const tokenMsg = buildRentReminderMessage({
+      tenantName: "Budi",
+      roomCode: "A-01",
+      kosName: "Kos Melati",
+      billingPeriod: "2026-12",
+      monthlyRent: 1100000,
+      dueDay: 5,
+      utilityModel: "TOKEN_MANDIRI",
+    });
+    expect(tokenMsg).toContain("(Kos Melati)");
+    expect(tokenMsg).not.toContain("termasuk listrik");
+
+    const includedMsg = buildRentReminderMessage({
+      tenantName: "Budi",
+      roomCode: "A-01",
+      kosName: "Kos Melati",
+      billingPeriod: "2026-12",
+      monthlyRent: 1100000,
+      dueDay: 5,
+      utilityModel: "MASUK_SEWA",
+    });
+    expect(includedMsg).toContain("(Kos Melati, termasuk listrik)");
+  });
+});
+
+describe("in-app 3 bonus access & customizable templates", () => {
+  it("restricts bonus access to semiannual and annual plans only", () => {
+    expect(hasBonusAccess("monthly")).toBe(false);
+    expect(hasBonusAccess("semiannual")).toBe(true);
+    expect(hasBonusAccess("annual")).toBe(true);
+  });
+
+  it("builds valid defaults adapted to kos utilityModel and validates edits", () => {
+    const tokenChecklist = buildDefaultChecklistBonus({
+      kosName: "Kos Melati",
+      kosAddress: "Jl. Melati No. 14, Yogyakarta",
+      ownerName: "Ibu Ratna",
+      utilityModel: "TOKEN_MANDIRI",
+    });
+    const sewaChecklist = buildDefaultChecklistBonus({
+      kosName: "Kos Melati",
+      kosAddress: "Jl. Melati No. 14, Yogyakarta",
+      ownerName: "Ibu Ratna",
+      utilityModel: "MASUK_SEWA",
+    });
+    expect(tokenChecklist.checklistItems.some((i) => i.name.includes("Token Listrik"))).toBe(true);
+    expect(sewaChecklist.checklistItems.some((i) => i.name.includes("Token Listrik"))).toBe(false);
+    expect(ChecklistBonusContentSchema.safeParse(tokenChecklist).success).toBe(true);
+
+    const rules = buildDefaultHouseRulesBonus({
+      kosName: "Kos Melati",
+      kosAddress: "Jl. Melati No. 14, Yogyakarta",
+      ownerName: "Ibu Ratna",
+      utilityModel: "MASUK_SEWA",
+    });
+    expect(rules.cityName).toBe("Yogyakarta");
+    expect(HouseRulesBonusContentSchema.safeParse(rules).success).toBe(true);
+
+    const guide = buildDefaultElectronicsGuideBonus({
+      kosName: "Kos Melati",
+      kosAddress: "Jl. Melati No. 14, Yogyakarta",
+      ownerName: "Ibu Ratna",
+      utilityModel: "MASUK_SEWA",
+    });
+    expect(guide.waTemplates[0]?.message).toContain("Kos Melati");
+    expect(ElectronicsGuideBonusContentSchema.safeParse(guide).success).toBe(true);
+  });
+});
+
+describe("feature flags contract (v1 production release)", () => {
+  it("defaults bonuses feature flag to false", () => {
+    expect(DEFAULT_FEATURE_FLAGS.bonuses).toBe(false);
+    expect(resolveFeatureFlags()).toEqual({ bonuses: false });
+    expect(resolveFeatureFlags({ ENABLE_BONUS_GUIDES: "" })).toEqual({ bonuses: false });
+  });
+
+  it("parses boolean feature flag strings cleanly and falls back on unknown values", () => {
+    expect(resolveBooleanFeatureFlag("true", false)).toBe(true);
+    expect(resolveBooleanFeatureFlag("1", false)).toBe(true);
+    expect(resolveBooleanFeatureFlag(" YES ", false)).toBe(true);
+    expect(resolveBooleanFeatureFlag("on", false)).toBe(true);
+
+    expect(resolveBooleanFeatureFlag("false", true)).toBe(false);
+    expect(resolveBooleanFeatureFlag("0", true)).toBe(false);
+    expect(resolveBooleanFeatureFlag("off", true)).toBe(false);
+    expect(resolveBooleanFeatureFlag("no", true)).toBe(false);
+
+    expect(resolveBooleanFeatureFlag("unknown", false)).toBe(false);
+    expect(resolveBooleanFeatureFlag("unknown", true)).toBe(true);
+    expect(resolveBooleanFeatureFlag(undefined, false)).toBe(false);
+  });
+
+  it("prioritizes ENABLE_BONUS_GUIDES over NEXT_PUBLIC_ENABLE_BONUS_GUIDES", () => {
+    expect(
+      resolveFeatureFlags({
+        ENABLE_BONUS_GUIDES: "false",
+        NEXT_PUBLIC_ENABLE_BONUS_GUIDES: "true",
+      })
+    ).toEqual({ bonuses: false });
+
+    expect(
+      resolveFeatureFlags({
+        ENABLE_BONUS_GUIDES: "true",
+        NEXT_PUBLIC_ENABLE_BONUS_GUIDES: "false",
+      })
+    ).toEqual({ bonuses: true });
+
+    expect(
+      resolveFeatureFlags({
+        NEXT_PUBLIC_ENABLE_BONUS_GUIDES: "true",
+      })
+    ).toEqual({ bonuses: true });
   });
 });

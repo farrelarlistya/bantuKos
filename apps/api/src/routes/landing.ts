@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
+  hasBonusAccess,
   LandingCheckoutRequestSchema,
   LandingCheckoutResponseSchema,
   LandingOrderDetailResponseSchema,
@@ -8,6 +9,7 @@ import {
   SUBSCRIPTION_PLANS,
   type PlanCode,
 } from "@bantukos/shared";
+import { isBonusesFeatureEnabled } from "../lib/features.js";
 import { prisma } from "../lib/prisma.js";
 import { parseBody } from "../lib/validation.js";
 import {
@@ -218,7 +220,7 @@ export async function registerLandingRoutes(app: FastifyInstance): Promise<void>
         planLabel: planSpec.label,
         amount: order.amount,
         isPromoAnnual: order.isPromoAnnual,
-        hasBonus: plan !== "monthly",
+        hasBonus: isBonusesFeatureEnabled() && hasBonusAccess(plan),
         buyerName: order.buyerName || order.user?.name || "Pemilik Kos",
         buyerWhatsapp: order.buyerWhatsapp || order.user?.whatsapp || "",
         buyerEmail: order.buyerEmail || order.user?.email || "",

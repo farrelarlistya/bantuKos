@@ -112,6 +112,7 @@ export async function registerCashRoutes(app: FastifyInstance): Promise<void> {
       monthLabel: formatMonthYearId(billingPeriod),
       shortMonthLabel: formatShortMonthYearId(billingPeriod),
       kosName: ctx.user.kos.name,
+      utilityModel: ctx.user.kos.utilityModel,
       isReadOnly: ctx.user.isReadOnly,
       summary,
       entries: rows.map((row) => ({

@@ -18,6 +18,7 @@ interface Props {
   ctaPosition: CtaPosition;
   variant: VariantId;
   promoActive: boolean;
+  bonusesEnabled: boolean;
   onClose: () => void;
 }
 
@@ -27,9 +28,10 @@ export function CheckoutModal({
   ctaPosition,
   variant,
   promoActive,
+  bonusesEnabled,
   onClose,
 }: Props) {
-  const plans = getPricingPlans(promoActive);
+  const plans = getPricingPlans(promoActive, bonusesEnabled);
   const [selectedPlan, setSelectedPlan] = useState<PlanId>(initialPlan);
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -66,7 +68,11 @@ export function CheckoutModal({
       return;
     }
     if (!email.includes("@") || !email.includes(".")) {
-      setErrorMsg("Masukkan alamat email aktif untuk cadangan tautan masuk dan bonus.");
+      setErrorMsg(
+        bonusesEnabled
+          ? "Masukkan alamat email aktif untuk cadangan tautan masuk dan bonus."
+          : "Masukkan alamat email aktif untuk cadangan tautan masuk akun Anda."
+      );
       return;
     }
 
@@ -278,7 +284,9 @@ export function CheckoutModal({
                     htmlFor="checkout-email"
                     className="block text-xs font-medium text-[#181614]"
                   >
-                    Alamat Email (untuk salinan tautan masuk &amp; file bonus)
+                    {bonusesEnabled
+                      ? "Alamat Email (untuk salinan tautan masuk & file bonus)"
+                      : "Alamat Email (untuk salinan tautan masuk & aktivasi akun)"}
                   </label>
                   <input
                     id="checkout-email"

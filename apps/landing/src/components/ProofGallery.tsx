@@ -23,10 +23,10 @@ export function ProofGallery() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [zoomId]);
 
-  function renderArtwork(id: string) {
-    if (id === "kuitansi") return <ProofReceiptVector />;
-    if (id === "whatsapp") return <ProofWhatsAppVector />;
-    return <ProofCashflowVector />;
+  function renderArtwork(id: string, variant: "card" | "lightbox" = "card") {
+    if (id === "kuitansi") return <ProofReceiptVector variant={variant} />;
+    if (id === "whatsapp") return <ProofWhatsAppVector variant={variant} />;
+    return <ProofCashflowVector variant={variant} />;
   }
 
   const zoomedIndex = SOCIAL_PROOF_SECTION.items.findIndex((item) => item.id === zoomId);
@@ -45,11 +45,16 @@ export function ProofGallery() {
         {SOCIAL_PROOF_SECTION.items.map((item) => (
           <StaggerItem key={item.id} className="h-full">
             <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[#e3dfd6] bg-white shadow-[0_4px_16px_-8px_rgba(20,18,16,0.08)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#a8520b]/50 hover:shadow-[0_22px_38px_-16px_rgba(20,18,16,0.18)]">
-              <div className="border-b border-[#e3dfd6] bg-[#f2efe9] p-4 sm:p-5">
+              <button
+                type="button"
+                onClick={() => setZoomId(item.id)}
+                aria-label={`Perbesar pratinjau ${item.title}`}
+                className="block w-full cursor-pointer border-b border-[#e3dfd6] bg-[#f2efe9] p-4 text-left sm:p-5"
+              >
                 <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.02]">
-                  {renderArtwork(item.id)}
+                  {renderArtwork(item.id, "card")}
                 </div>
-              </div>
+              </button>
 
               <div className="flex items-center justify-between gap-3 px-5 py-4">
                 <h3 className="font-display text-[16px] font-medium leading-snug text-[#181614] transition-colors duration-200 group-hover:text-[#a8520b]">
@@ -89,7 +94,7 @@ export function ProofGallery() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ type: "spring", stiffness: 360, damping: 30 }}
-              className="w-full max-w-md overflow-hidden rounded-2xl border border-[#e3dfd6] bg-[#faf9f6] shadow-editorial-lg"
+              className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#e3dfd6] bg-[#faf9f6] shadow-editorial-lg"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-[#e3dfd6] bg-white px-5 py-3.5">
@@ -115,7 +120,7 @@ export function ProofGallery() {
                     exit={{ opacity: 0, x: -10 }}
                     transition={{ duration: 0.2 }}
                   >
-                    {renderArtwork(zoomedItem.id)}
+                    {renderArtwork(zoomedItem.id, "lightbox")}
                   </motion.div>
                 </AnimatePresence>
                 <p className="mt-3 text-sm leading-relaxed text-[#625c54]">{zoomedItem.caption}</p>

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   formatWhatsappLocal,
+  getUtilityRoomRentHint,
   RoomMutationInputSchema,
   type RoomOccupancyStatus,
+  type UtilityModel,
 } from "@bantukos/shared";
+import { useAuth } from "../context/AuthContext";
 import { Field, Modal } from "./ui";
 import { ApiError } from "../lib/api";
 
@@ -23,6 +26,7 @@ export interface RoomFormModalProps {
   submitLabel: string;
   initialValues?: RoomFormInitialValues;
   defaultOccupancy?: RoomOccupancyStatus;
+  utilityModel?: UtilityModel;
   onClose: () => void;
   onSubmit: (values: {
     code: string;
@@ -41,9 +45,12 @@ export function RoomFormModal({
   submitLabel,
   initialValues,
   defaultOccupancy = "OCCUPIED",
+  utilityModel,
   onClose,
   onSubmit,
 }: RoomFormModalProps) {
+  const { user } = useAuth();
+  const resolvedUtilityModel = utilityModel ?? user?.kos?.utilityModel;
   const [code, setCode] = useState("");
   const [floorLabel, setFloorLabel] = useState("Lantai 1");
   const [monthlyRentText, setMonthlyRentText] = useState("");
@@ -199,7 +206,7 @@ export function RoomFormModal({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field
             label="Harga Sewa Bulanan (Rp)"
-            hint="Angka bulat tanpa titik atau koma"
+            hint={getUtilityRoomRentHint(resolvedUtilityModel)}
             error={fieldErrors.monthlyRent}
           >
             {(props) => (

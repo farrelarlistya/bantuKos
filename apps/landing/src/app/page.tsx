@@ -3,6 +3,7 @@ import path from "path";
 import { LandingPageClient } from "@/components/LandingPageClient";
 import { fetchPromoStatus, getAppBaseUrl } from "@/lib/bantukos-api";
 import type { VariantId } from "@/lib/content";
+import { isBonusesFeatureEnabled } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function HomePage({ searchParams }: PageProps) {
     : null;
 
   const serverNowMs = Date.now();
+  const bonusesEnabled = isBonusesFeatureEnabled();
 
   return (
     <LandingPageClient
@@ -38,6 +40,7 @@ export default async function HomePage({ searchParams }: PageProps) {
       hasDemoVideo={Boolean(demoVideoSrc)}
       demoVideoSrc={demoVideoSrc}
       serverNowMs={serverNowMs}
+      bonusesEnabled={bonusesEnabled}
     />
   );
 }

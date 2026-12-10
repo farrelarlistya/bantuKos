@@ -8,7 +8,6 @@ import {
   BENEFITS_SECTION,
   BONUSES_SECTION,
   BRAND_NAME,
-  DELIVERABLES_RECAP,
   GUARANTEE_COPY,
   HEADLINE_VARIANTS,
   PROBLEMS_SECTION,
@@ -17,6 +16,7 @@ import {
   UTILITY_MODELS,
   VIDEO_SECTION,
   formatRupiah,
+  getDeliverablesRecap,
   getPricingPlans,
   type CtaPosition,
   type HighlightSegment,
@@ -48,6 +48,7 @@ interface Props {
   hasDemoVideo: boolean;
   demoVideoSrc?: string | null;
   serverNowMs: number;
+  bonusesEnabled: boolean;
 }
 
 function renderHighlightedSegments(
@@ -73,13 +74,15 @@ export function LandingPageClient({
   hasDemoVideo,
   demoVideoSrc,
   serverNowMs,
+  bonusesEnabled,
 }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalPlan, setModalPlan] = useState<PlanId>("annual");
   const [modalCtaPos, setModalCtaPos] = useState<CtaPosition>("cta_3_scarcity");
 
   const activeHeadline = HEADLINE_VARIANTS[variant];
-  const plans = getPricingPlans(initialPromoStatus.promoActive);
+  const plans = getPricingPlans(initialPromoStatus.promoActive, bonusesEnabled);
+  const deliverablesRecap = getDeliverablesRecap(bonusesEnabled);
 
   useEffect(() => {
     trackMetaEvent("ViewContent", {
@@ -466,44 +469,46 @@ export function LandingPageClient({
             </SectionReveal>
           </section>
 
-          {/* BAGIAN 7: BONUS */}
-          <section
-            id="bonus"
-            aria-labelledby="bonus-heading"
-            className="mx-3 my-5 rounded-2xl border border-[#e3dfd6] bg-[#f2efe9] py-16 shadow-[0_8px_24px_-16px_rgba(20,18,16,0.1)] sm:mx-6 sm:my-7 sm:rounded-[28px] lg:mx-auto lg:my-8 lg:w-[calc(100%-3rem)] lg:max-w-[1320px] lg:py-20"
-          >
-            <SectionReveal className="relative z-10 mx-auto w-full max-w-[1160px] px-4 sm:px-6">
-              <div className="max-w-2xl">
-                <h2
-                  id="bonus-heading"
-                  className="font-display text-[28px] font-medium leading-[1.15] tracking-[-0.03em] text-[#181614] sm:text-[36px]"
-                >
-                  {renderHighlightedSegments(BONUSES_SECTION.heading, "font-semibold text-[#a8520b]")}
-                </h2>
-                <p className="mt-3 text-[15.5px] leading-[1.6] text-[#625c54]">
-                  {BONUSES_SECTION.intro}
-                </p>
-              </div>
+          {/* BAGIAN 7: BONUS (dikendalikan oleh feature flag bonusesEnabled) */}
+          {bonusesEnabled ? (
+            <section
+              id="bonus"
+              aria-labelledby="bonus-heading"
+              className="mx-3 my-5 rounded-2xl border border-[#e3dfd6] bg-[#f2efe9] py-16 shadow-[0_8px_24px_-16px_rgba(20,18,16,0.1)] sm:mx-6 sm:my-7 sm:rounded-[28px] lg:mx-auto lg:my-8 lg:w-[calc(100%-3rem)] lg:max-w-[1320px] lg:py-20"
+            >
+              <SectionReveal className="relative z-10 mx-auto w-full max-w-[1160px] px-4 sm:px-6">
+                <div className="max-w-2xl">
+                  <h2
+                    id="bonus-heading"
+                    className="font-display text-[28px] font-medium leading-[1.15] tracking-[-0.03em] text-[#181614] sm:text-[36px]"
+                  >
+                    {renderHighlightedSegments(BONUSES_SECTION.heading, "font-semibold text-[#a8520b]")}
+                  </h2>
+                  <p className="mt-3 text-[15.5px] leading-[1.6] text-[#625c54]">
+                    {BONUSES_SECTION.intro}
+                  </p>
+                </div>
 
-              <StaggerGroup className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-                {BONUSES_SECTION.items.map((bonus) => (
-                  <StaggerItem key={bonus.slug} className="h-full">
-                    <article className="h-full rounded-xl border border-[#e3dfd6] bg-white p-6 shadow-[0_4px_16px_-8px_rgba(20,18,16,0.08)] sm:p-7">
-                      <span className="font-receipt-mono inline-block rounded bg-[#efe7da] px-2.5 py-1 text-xs font-semibold text-[#78572d]">
-                        {bonus.valueLabel}
-                      </span>
-                      <h3 className="font-display mt-3.5 text-[17px] font-semibold leading-snug text-[#181614]">
-                        {bonus.number}. {bonus.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-[1.65] text-[#625c54]">
-                        {bonus.description}
-                      </p>
-                    </article>
-                  </StaggerItem>
-                ))}
-              </StaggerGroup>
-            </SectionReveal>
-          </section>
+                <StaggerGroup className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+                  {BONUSES_SECTION.items.map((bonus) => (
+                    <StaggerItem key={bonus.slug} className="h-full">
+                      <article className="h-full rounded-xl border border-[#e3dfd6] bg-white p-6 shadow-[0_4px_16px_-8px_rgba(20,18,16,0.08)] sm:p-7">
+                        <span className="font-receipt-mono inline-block rounded bg-[#efe7da] px-2.5 py-1 text-xs font-semibold text-[#78572d]">
+                          {bonus.valueLabel}
+                        </span>
+                        <h3 className="font-display mt-3.5 text-[17px] font-semibold leading-snug text-[#181614]">
+                          {bonus.number}. {bonus.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-[1.65] text-[#625c54]">
+                          {bonus.description}
+                        </p>
+                      </article>
+                    </StaggerItem>
+                  ))}
+                </StaggerGroup>
+              </SectionReveal>
+            </section>
+          ) : null}
 
           {/* BAGIAN 8: PENAWARAN HARGA & GARANSI 7 HARI */}
           <section
@@ -600,7 +605,7 @@ export function LandingPageClient({
                       Ringkasan yang langsung Anda terima:
                     </h3>
                     <ul className="mt-4 space-y-3">
-                      {DELIVERABLES_RECAP.map((item, idx) => (
+                      {deliverablesRecap.map((item, idx) => (
                         <li
                           key={idx}
                           className="flex items-start gap-2.5 text-sm leading-relaxed text-[#625c54]"
@@ -782,6 +787,7 @@ export function LandingPageClient({
           ctaPosition={modalCtaPos}
           variant={variant}
           promoActive={initialPromoStatus.promoActive}
+          bonusesEnabled={bonusesEnabled}
           onClose={() => setModalOpen(false)}
         />
       </div>

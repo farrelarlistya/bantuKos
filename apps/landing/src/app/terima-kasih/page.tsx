@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TerimaKasihClient } from "@/components/TerimaKasihClient";
 import { fetchLandingOrder } from "@/lib/bantukos-api";
+import { isBonusesFeatureEnabled } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function TerimaKasihPage({ searchParams }: PageProps) {
   const orderCode = (params.order || "").trim();
   const isSimulation = params.simulasi === "1";
   const whatsappCs = process.env.NEXT_PUBLIC_WHATSAPP_CS || "6285748223770";
+  const bonusesEnabled = isBonusesFeatureEnabled();
 
   let order = null;
   if (orderCode) {
@@ -54,7 +56,7 @@ export default async function TerimaKasihPage({ searchParams }: PageProps) {
         planLabel={order.planLabel}
         amount={order.amount}
         status={order.status}
-        hasBonus={order.hasBonus}
+        hasBonus={bonusesEnabled && order.hasBonus}
         hasPin={order.hasPin}
         isExistingAccount={order.isExistingAccount}
         activationUrl={order.activationUrl}

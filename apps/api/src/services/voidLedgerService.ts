@@ -7,6 +7,7 @@ import {
   type CashEntryType,
   type CashLedgerEntryItem,
   type ReceiptDetail,
+  type UtilityModel,
 } from "@bantukos/shared";
 import { prisma } from "../lib/prisma.js";
 
@@ -322,6 +323,7 @@ export async function voidRentPaymentByReceiptCode(
           kosName: payment.kos.name,
           kosAddress: payment.kos.address,
           ownerName: payment.kos.owner.name,
+          utilityModel: payment.kos.utilityModel as UtilityModel,
         },
         reversalEntry: mapLedgerRowToDto(reversal, updatedPayment.receiptCode),
         message: `Kuitansi ${updatedPayment.receiptCode} dibatalkan dan saldo kas dikoreksi.`,

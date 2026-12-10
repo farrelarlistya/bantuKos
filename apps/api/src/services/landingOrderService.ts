@@ -3,12 +3,14 @@ import {
   addDays,
   calculateExtendedActiveUntil,
   formatWhatsappLocal,
+  hasBonusAccess,
   PromoStatusResponseSchema,
   resolveEffectivePlan,
   SUBSCRIPTION_PLANS,
   type PlanCode,
   type PromoStatusResponse,
 } from "@bantukos/shared";
+import { isBonusesFeatureEnabled } from "../lib/features.js";
 import { prisma } from "../lib/prisma.js";
 import { clockService } from "./clockService.js";
 import { emailAdapter } from "./emailAdapter.js";
@@ -257,7 +259,7 @@ export async function fulfillSubscriptionOrderByCode(
       actionUrl: activationUrl,
       planLabel: planSpec.label,
       orderCode,
-      includesBonus: plan !== "monthly",
+      includesBonus: isBonusesFeatureEnabled() && hasBonusAccess(plan),
       landingBaseUrl,
     });
 

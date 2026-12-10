@@ -58,6 +58,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
       billingPeriod: data.billingPeriod,
       monthlyRent: waRoom.monthlyRent,
       dueDay: waRoom.dueDay,
+      utilityModel: data.kos.utilityModel,
     });
     try {
       await navigator.clipboard.writeText(text);
@@ -138,6 +139,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
           billingPeriod: data.billingPeriod,
           monthlyRent: waRoom.monthlyRent,
           dueDay: waRoom.dueDay,
+          utilityModel: data.kos.utilityModel,
         })
       : null;
 
@@ -150,6 +152,7 @@ export function BerandaPage({ data, loading, error, onRetry }: BerandaPageProps)
           billingPeriod: data.billingPeriod,
           monthlyRent: waRoom.monthlyRent,
           dueDay: waRoom.dueDay,
+          utilityModel: data.kos.utilityModel,
         })
       : "";
 

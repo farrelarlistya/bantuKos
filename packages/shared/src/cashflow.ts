@@ -28,6 +28,27 @@ export const CASH_CATEGORY_LABELS: Record<CashCategory, string> = {
   KOREKSI_BATAL: "Koreksi Pembatalan",
 };
 
+export function getCashCategoryLabel(
+  category: CashCategory,
+  utilityModel?: "TOKEN_MANDIRI" | "MASUK_SEWA"
+): string {
+  if (category === "LISTRIK_UMUM") {
+    return utilityModel === "MASUK_SEWA"
+      ? "Tagihan Listrik Kos (PLN)"
+      : "Listrik Lorong / Umum";
+  }
+  return CASH_CATEGORY_LABELS[category];
+}
+
+export function getExpenseCategoryOptions(
+  utilityModel?: "TOKEN_MANDIRI" | "MASUK_SEWA"
+): ReadonlyArray<{ value: ExpenseCategory; label: string }> {
+  return EXPENSE_CATEGORY_OPTIONS.map((opt) => ({
+    value: opt.value,
+    label: getCashCategoryLabel(opt.value, utilityModel),
+  }));
+}
+
 export interface CashEntryLike {
   type: CashEntryType;
   direction: CashEntryDirection;

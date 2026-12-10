@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  CASH_CATEGORY_LABELS,
   CreateExpenseRequestSchema,
-  EXPENSE_CATEGORY_OPTIONS,
   formatDateId,
   formatIsoDateInput,
   formatRupiah,
+  getCashCategoryLabel,
+  getExpenseCategoryOptions,
   parseRupiahInteger,
   shiftBillingPeriod,
   VoidCashEntryRequestSchema,
   type CashLedgerEntryItem,
   type CashLedgerMonthlyResponse,
   type ExpenseCategory,
+  type UtilityModel,
 } from "@bantukos/shared";
 import {
   ArrowDownLeft,
@@ -400,6 +401,7 @@ export function KasPage({ onCashChanged }: KasPageProps) {
                         ) : null}
                         <CashEntryRow
                           entry={entry}
+                          utilityModel={data.utilityModel}
                           isReadOnly={data.isReadOnly}
                           onOpenReceipt={(code) => navigate(`/kuitansi/${code}`)}
                           onRequestVoid={handleOpenVoid}
@@ -470,6 +472,7 @@ export function KasPage({ onCashChanged }: KasPageProps) {
                           ) : null}
                           <CashEntryRow
                             entry={entry}
+                            utilityModel={data.utilityModel}
                             isReadOnly={data.isReadOnly}
                             onOpenReceipt={(code) => navigate(`/kuitansi/${code}`)}
                           />
@@ -500,7 +503,7 @@ export function KasPage({ onCashChanged }: KasPageProps) {
               aria-label="Pilih kategori pengeluaran"
               className="grid grid-cols-2 gap-2"
             >
-              {EXPENSE_CATEGORY_OPTIONS.map((opt) => {
+              {getExpenseCategoryOptions(data?.utilityModel).map((opt) => {
                 const active = category === opt.value;
                 return (
                   <button
@@ -652,11 +655,13 @@ export function KasPage({ onCashChanged }: KasPageProps) {
 
 function CashEntryRow({
   entry,
+  utilityModel,
   isReadOnly,
   onOpenReceipt,
   onRequestVoid,
 }: {
   entry: CashLedgerEntryItem;
+  utilityModel?: UtilityModel;
   isReadOnly: boolean;
   onOpenReceipt: (receiptCode: string) => void;
   onRequestVoid?: (entry: CashLedgerEntryItem) => void;
@@ -665,8 +670,7 @@ function CashEntryRow({
   const isCorrection = entry.reversesEntryId !== null;
   const isVoidedOriginal = entry.isReversed;
   const canVoid = !isCorrection && !isVoidedOriginal && Boolean(onRequestVoid);
-  const categoryLabel =
-    CASH_CATEGORY_LABELS[entry.category] ?? entry.category;
+  const categoryLabel = getCashCategoryLabel(entry.category, utilityModel);
 
   return (
     <article

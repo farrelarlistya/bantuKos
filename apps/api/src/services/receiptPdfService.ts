@@ -1,11 +1,18 @@
 import PDFDocument from "pdfkit";
-import { formatDateId, formatMonthYearId, formatRupiah } from "@bantukos/shared";
+import {
+  formatDateId,
+  formatMonthYearId,
+  formatRupiah,
+  getUtilityReceiptNote,
+  type UtilityModel,
+} from "@bantukos/shared";
 
 export interface ReceiptPdfInput {
   receiptCode: string;
   kosName: string;
   kosAddress: string;
   ownerName?: string;
+  utilityModel?: UtilityModel;
   tenantName: string;
   roomCode: string;
   billingPeriod: string;
@@ -130,7 +137,17 @@ export async function generateReceiptPdfBuffer(input: ReceiptPdfInput): Promise<
       .fillColor(isVoided ? COLORS.danger : COLORS.forest)
       .text("Tanda Terima Pembayaran Sewa", innerX, cursorY, { width: innerW });
 
-    cursorY = doc.y + 12;
+    cursorY = doc.y + 3;
+
+    doc
+      .font("Helvetica")
+      .fontSize(9.5)
+      .fillColor(COLORS.inkSecondary)
+      .text(getUtilityReceiptNote(input.utilityModel), innerX, cursorY, {
+        width: innerW,
+      });
+
+    cursorY = doc.y + 10;
 
     // Pembatas kepala
     doc

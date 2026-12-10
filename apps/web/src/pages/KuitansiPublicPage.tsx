@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   formatDateId,
   formatRupiah,
+  getUtilityReceiptNote,
   type PublicReceiptDetail,
 } from "@bantukos/shared";
 import {
@@ -163,15 +164,20 @@ export function KuitansiPublicPage() {
                   </span>
                 </div>
 
-                <p
-                  className={`border-b border-border-ledger pb-4 text-sm font-bold ${
+                <div
+                  className={`border-b border-border-ledger pb-4 ${
                     receipt.status === "VOIDED"
                       ? "text-status-danger"
                       : "text-brand-forest"
                   }`}
                 >
-                  Tanda Terima Pembayaran Sewa
-                </p>
+                  <p className="text-sm font-bold">
+                    Tanda Terima Pembayaran Sewa
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-ink-secondary">
+                    {getUtilityReceiptNote(receipt.utilityModel)}
+                  </p>
+                </div>
 
                 {/* Rincian Pembayaran */}
                 <dl className="space-y-3 text-sm">

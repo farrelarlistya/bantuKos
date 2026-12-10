@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { fetchLandingOrder } from "@/lib/bantukos-api";
+import { isBonusesFeatureEnabled } from "@/lib/features";
 
 const BONUS_FILE_MAP: Record<string, { file: string; title: string }> = {
   "checklist-serah-terima-kamar": {
@@ -22,6 +23,13 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
+  if (!isBonusesFeatureEnabled()) {
+    return NextResponse.json(
+      { error: "Fitur panduan bonus sedang dinonaktifkan sementara." },
+      { status: 404 }
+    );
+  }
+
   const { slug } = await context.params;
   const orderId = req.nextUrl.searchParams.get("order") || "";
   const entry = BONUS_FILE_MAP[slug];

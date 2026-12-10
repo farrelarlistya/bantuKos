@@ -17,6 +17,7 @@ import {
   loadAuthUserById,
   requireAuth,
 } from "../lib/authGuard.js";
+import { getServerFeatureFlags } from "../lib/features.js";
 import { hashPin, verifyPin } from "../lib/pin.js";
 import { prisma } from "../lib/prisma.js";
 import { clearSessionCookie, setSessionCookie } from "../lib/session.js";
@@ -47,6 +48,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       demoMode: isDemoMode(),
       serverDateIso: ctx.serverNow.toISOString(),
       user: ctx.user,
+      features: getServerFeatureFlags(),
     });
     return reply.send(payload);
   });
@@ -97,6 +99,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       demoMode: isDemoMode(),
       serverDateIso: now.toISOString(),
       user: authUser,
+      features: getServerFeatureFlags(),
     });
     return reply.send(payload);
   });
@@ -375,6 +378,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       demoMode: isDemoMode(),
       serverDateIso: now.toISOString(),
       user: authUser,
+      features: getServerFeatureFlags(),
     });
     return reply.send(payload);
   });

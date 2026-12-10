@@ -4,6 +4,8 @@ import {
   AdminOwnersResponseSchema,
   AdminResetPinResponseSchema,
   AuthSessionResponseSchema,
+  BonusDetailResponseSchema,
+  BonusListResponseSchema,
   CashLedgerMonthlyResponseSchema,
   CreateExpenseResponseSchema,
   DashboardBerandaResponseSchema,
@@ -24,6 +26,9 @@ import {
   type AdminOwnersResponse,
   type AdminResetPinResponse,
   type AuthSessionResponse,
+  type BonusDetailResponse,
+  type BonusListResponse,
+  type BonusSlug,
   type CashLedgerMonthlyResponse,
   type ChangePinRequest,
   type CompleteActivationRequest,
@@ -560,4 +565,65 @@ export async function devResetDemo(): Promise<DevResetDemoResponse> {
     "Gagal mereset data demo."
   );
   return DevResetDemoResponseSchema.parse(raw);
+}
+
+// ==========================================
+// API Panduan Bonus Pemilik Kos (6 Bulan & 1 Tahun)
+// ==========================================
+
+export async function fetchBonusList(): Promise<BonusListResponse> {
+  const raw = await requestJson<unknown>(
+    "/api/bonuses",
+    { method: "GET" },
+    "Gagal memuat daftar panduan bonus."
+  );
+  return BonusListResponseSchema.parse(raw);
+}
+
+export async function fetchBonusDetail(slug: BonusSlug): Promise<BonusDetailResponse> {
+  const raw = await requestJson<unknown>(
+    `/api/bonuses/${encodeURIComponent(slug)}`,
+    { method: "GET" },
+    "Gagal memuat isi panduan bonus."
+  );
+  return BonusDetailResponseSchema.parse(raw);
+}
+
+export async function saveBonusContent(
+  slug: BonusSlug,
+  content: unknown
+): Promise<{ ok: boolean; message: string; document: BonusDetailResponse }> {
+  const raw = await requestJson<{ ok: boolean; message: string; document: unknown }>(
+    `/api/bonuses/${encodeURIComponent(slug)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(content),
+    },
+    "Gagal menyimpan penyesuaian panduan bonus."
+  );
+  return {
+    ok: raw.ok,
+    message: raw.message,
+    document: BonusDetailResponseSchema.parse(raw.document),
+  };
+}
+
+export async function resetBonusContent(
+  slug: BonusSlug
+): Promise<{ ok: boolean; message: string; document: BonusDetailResponse }> {
+  const raw = await requestJson<{ ok: boolean; message: string; document: unknown }>(
+    `/api/bonuses/${encodeURIComponent(slug)}/reset`,
+    { method: "POST" },
+    "Gagal mengembalikan panduan ke draf bawaan."
+  );
+  return {
+    ok: raw.ok,
+    message: raw.message,
+    document: BonusDetailResponseSchema.parse(raw.document),
+  };
+}
+
+export function getBonusPdfUrl(slug: BonusSlug, download = true): string {
+  const base = `/api/bonuses/${encodeURIComponent(slug)}/pdf`;
+  return download ? `${base}?download=1` : base;
 }

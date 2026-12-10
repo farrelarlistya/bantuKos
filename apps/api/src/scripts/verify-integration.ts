@@ -1,6 +1,7 @@
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { buildServer } from "../server.js";
+import { isBonusesFeatureEnabled } from "../lib/features.js";
 import { prisma } from "../lib/prisma.js";
 import { resetDemoDatabase } from "../seed/resetDemo.js";
 
@@ -143,7 +144,7 @@ async function run() {
       activationUrl: string | null;
     }>();
     assert.equal(orderPaidJson.status, "PAID");
-    assert.equal(orderPaidJson.hasBonus, true);
+    assert.equal(orderPaidJson.hasBonus, isBonusesFeatureEnabled());
     assert.equal(orderPaidJson.hasPin, false);
     assert.ok(orderPaidJson.activationUrl);
 

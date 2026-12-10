@@ -4,4 +4,6 @@ export * from "./whatsapp.js";
 export * from "./dueStatus.js";
 export * from "./cashflow.js";
 export * from "./plans.js";
+export * from "./bonuses.js";
+export * from "./features.js";
 export * from "./schemas.js";

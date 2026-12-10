@@ -174,8 +174,8 @@ export function TerimaKasihClient({
             Langkah 2: Buka &amp; Cetak 3 Panduan Bonus Anda
           </h2>
           <p className="mt-1 text-sm text-[#475a51]">
-            Salinan tautan ini juga telah dikirimkan ke email yang Anda
-            daftarkan.
+            Salinan tautan juga dikirim ke email, dan isi ketiga panduan bisa
+            Anda sesuaikan kapan saja di dalam aplikasi BantuKos (menu Akun).
           </p>
 
           <div className="mt-4 space-y-3">

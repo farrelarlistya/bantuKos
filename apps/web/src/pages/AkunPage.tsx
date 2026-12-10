@@ -4,16 +4,20 @@ import {
   formatDateId,
   formatRupiah,
   formatWhatsappLocal,
+  hasBonusAccess,
   SUBSCRIPTION_PLANS,
   type PlanCode,
   type SubscriptionStatusResponse,
 } from "@bantukos/shared";
 import {
+  ArrowRight,
+  BookOpenText,
   Check,
   ChevronDown,
   ChevronUp,
   History,
   KeyRound,
+  Lock,
   LogOut,
   ShieldCheck,
   Smartphone,
@@ -43,7 +47,7 @@ export interface AkunPageProps {
 
 export function AkunPage({ onProfileUpdated }: AkunPageProps) {
   const navigate = useNavigate();
-  const { user, demoMode, refreshSession, logout } = useAuth();
+  const { user, demoMode, features, refreshSession, logout } = useAuth();
   const { showToast } = useToast();
   const pwaInstall = usePwaInstall();
 
@@ -357,6 +361,74 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
               })}
             </ul>
           ) : null}
+        </section>
+      ) : null}
+
+      {/* Kartu 3 Panduan Bonus Pemilik Kos (Paket 6 Bulan & 1 Tahun — aktif via feature flag) */}
+      {features.bonuses ? (
+        <section className="glass-card rounded-[26px] p-5 md:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                  hasBonusAccess(user.plan)
+                    ? "bg-brand-forest-soft text-brand-forest"
+                    : "bg-status-warning-bg text-status-warning"
+                }`}
+              >
+                {hasBonusAccess(user.plan) ? (
+                  <BookOpenText className="h-5 w-5" />
+                ) : (
+                  <Lock className="h-5 w-5" />
+                )}
+              </span>
+              <div>
+                <h2 className="font-display text-lg font-bold tracking-[-0.015em] text-ink-primary">
+                  3 Panduan Bonus Pemilik Kos
+                </h2>
+                <p className="mt-0.5 text-sm text-ink-secondary">
+                  {hasBonusAccess(user.plan)
+                    ? "Sesuaikan isi formulir, tata tertib, dan panduan sesuai aturan kos Anda."
+                    : "Terbuka otomatis untuk Paket 6 Bulan dan Paket 1 Tahun."}
+                </p>
+              </div>
+            </div>
+
+            <span
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
+                hasBonusAccess(user.plan)
+                  ? "bg-brand-forest-soft text-brand-forest ring-1 ring-brand-forest-border"
+                  : "bg-status-warning-bg text-status-warning ring-1 ring-status-warning-border"
+              }`}
+            >
+              {hasBonusAccess(user.plan) ? "Terbuka" : "Paket 6 Bln / 1 Thn"}
+            </span>
+          </div>
+
+          <div className="mt-4">
+            {hasBonusAccess(user.plan) ? (
+              <button
+                type="button"
+                onClick={() => navigate("/panduan")}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest-hover"
+              >
+                <span>Buka &amp; Sesuaikan Panduan</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedPlan("semiannual");
+                  setRenewOpen(true);
+                }}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-bg-page px-5 text-sm font-semibold text-ink-primary transition-colors hover:bg-bg-surface"
+              >
+                <Sparkles className="h-4 w-4 text-status-warning" />
+                <span>Upgrade untuk Membuka</span>
+              </button>
+            )}
+          </div>
         </section>
       ) : null}
 

@@ -1,4 +1,5 @@
 import { addDays } from "./date.js";
+import type { UtilityModel } from "./schemas.js";
 
 export type PlanCode = "monthly" | "semiannual" | "annual";
 
@@ -118,4 +119,20 @@ export function resolveEffectivePlan(
     return addedPlan;
   }
   return PLAN_RANK[addedPlan] >= PLAN_RANK[currentPlan] ? addedPlan : currentPlan;
+}
+
+export function getUtilityReceiptNote(utilityModel?: UtilityModel): string {
+  return utilityModel === "MASUK_SEWA"
+    ? "Sewa kamar (termasuk listrik)"
+    : "Sewa kamar (listrik token mandiri)";
+}
+
+export function getUtilityRoomRentHint(utilityModel?: UtilityModel): string {
+  return utilityModel === "MASUK_SEWA"
+    ? "Tarif sewa kamar sudah termasuk listrik (angka bulat)"
+    : "Tarif sewa kamar di luar token listrik (angka bulat)";
+}
+
+export function hasBonusAccess(plan: PlanCode): boolean {
+  return plan === "semiannual" || plan === "annual";
 }

@@ -14,9 +14,10 @@ import { KamarListPage } from "./pages/KamarListPage";
 import { KasPage } from "./pages/KasPage";
 import { KuitansiPublicPage } from "./pages/KuitansiPublicPage";
 import { MasukPage } from "./pages/MasukPage";
+import { PanduanBonusPage } from "./pages/PanduanBonusPage";
 
 function OwnerWorkspace() {
-  const { user, demoMode, serverDateIso } = useAuth();
+  const { user, demoMode, serverDateIso, features } = useAuth();
   const [data, setData] = useState<DashboardBerandaResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +81,14 @@ function OwnerWorkspace() {
         <Route
           path="/akun"
           element={<AkunPage onProfileUpdated={() => void loadBeranda(true)} />}
+        />
+        <Route
+          path="/panduan"
+          element={features.bonuses ? <PanduanBonusPage /> : <Navigate to="/akun" replace />}
+        />
+        <Route
+          path="/panduan/:slug"
+          element={features.bonuses ? <PanduanBonusPage /> : <Navigate to="/akun" replace />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

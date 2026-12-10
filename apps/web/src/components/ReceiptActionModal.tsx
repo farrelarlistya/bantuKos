@@ -5,6 +5,7 @@ import {
   buildReceiptShareWaUrl,
   formatDateId,
   formatRupiah,
+  getUtilityReceiptNote,
   type ReceiptDetail,
 } from "@bantukos/shared";
 import {
@@ -182,6 +183,12 @@ export function ReceiptActionModal({
               <dt className="text-ink-secondary">Kamar & Penghuni</dt>
               <dd className="text-right font-semibold text-ink-primary">
                 {receipt.roomCode} · {receipt.tenantName}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-ink-secondary">Keterangan</dt>
+              <dd className="text-right font-medium text-ink-primary">
+                {getUtilityReceiptNote(receipt.utilityModel)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3">

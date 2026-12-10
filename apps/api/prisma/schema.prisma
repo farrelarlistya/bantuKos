@@ -50,10 +50,11 @@ model KosProfile {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  rooms         Room[]
-  rentPayments  RentPayment[]
-  ledgerEntries CashLedgerEntry[]
+  owner          User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  rooms          Room[]
+  rentPayments   RentPayment[]
+  ledgerEntries  CashLedgerEntry[]
+  bonusDocuments KosBonusDocument[]
 }
 
 model Room {
@@ -171,4 +172,17 @@ model SystemClockState {
   id         Int      @id @default(1)
   offsetDays Int      @default(0)
   updatedAt  DateTime @updatedAt
+}
+
+model KosBonusDocument {
+  id          String   @id @default(cuid())
+  kosId       String
+  slug        String
+  contentJson String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  kos KosProfile @relation(fields: [kosId], references: [id], onDelete: Cascade)
+
+  @@unique([kosId, slug])
 }

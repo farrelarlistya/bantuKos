@@ -309,6 +309,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
           billingPeriod: data.billingPeriod,
           monthlyRent: room.monthlyRent,
           dueDay: room.dueDay,
+          utilityModel: kos.utilityModel,
         })
       : "";
 
@@ -321,6 +322,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
           billingPeriod: data.billingPeriod,
           monthlyRent: room.monthlyRent,
           dueDay: room.dueDay,
+          utilityModel: kos.utilityModel,
         })
       : null;
 
@@ -703,6 +705,7 @@ export function KamarDetailPage({ onRoomsChanged }: KamarDetailPageProps) {
           activeTenantWhatsapp: room.activeTenantWhatsapp,
         }}
         defaultOccupancy={editDefaultOccupancy}
+        utilityModel={kos.utilityModel}
         onClose={() => setEditOpen(false)}
         onSubmit={handleUpdateRoom}
       />

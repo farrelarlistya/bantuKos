@@ -146,6 +146,7 @@ export async function resetDemoDatabase(): Promise<{
     await tx.rentPayment.deleteMany();
     await tx.tenantHistory.deleteMany();
     await tx.room.deleteMany();
+    await tx.kosBonusDocument.deleteMany();
     await tx.kosProfile.deleteMany();
     await tx.magicToken.deleteMany();
     await tx.subscriptionOrder.deleteMany();

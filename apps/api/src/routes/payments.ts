@@ -9,6 +9,7 @@ import {
   RecordRentPaymentResponseSchema,
   VoidReceiptRequestSchema,
   VoidReceiptResponseSchema,
+  type UtilityModel,
 } from "@bantukos/shared";
 import { requireOwnerWithKos } from "../lib/authGuard.js";
 import { prisma } from "../lib/prisma.js";
@@ -180,6 +181,7 @@ export async function registerPaymentRoutes(app: FastifyInstance): Promise<void>
               kosName: ctx.user.kos.name,
               kosAddress: ctx.user.kos.address,
               ownerName: ctx.user.name,
+              utilityModel: ctx.user.kos.utilityModel,
             },
           });
 
@@ -277,6 +279,7 @@ export async function registerPaymentRoutes(app: FastifyInstance): Promise<void>
         kosName: payment.kos.name,
         kosAddress: payment.kos.address,
         ownerName: payment.kos.owner.name,
+        utilityModel: payment.kos.utilityModel as UtilityModel,
       });
 
       return reply.send(payload);
@@ -319,6 +322,7 @@ export async function registerPaymentRoutes(app: FastifyInstance): Promise<void>
         kosName: payment.kos.name,
         kosAddress: payment.kos.address,
         ownerName: payment.kos.owner.name,
+        utilityModel: payment.kos.utilityModel as UtilityModel,
         tenantName: payment.tenantNameSnapshot,
         roomCode: payment.roomCodeSnapshot,
         billingPeriod: payment.billingPeriod,
@@ -354,6 +358,7 @@ export async function registerPaymentRoutes(app: FastifyInstance): Promise<void>
             select: {
               name: true,
               address: true,
+              utilityModel: true,
             },
           },
         },
@@ -378,6 +383,7 @@ export async function registerPaymentRoutes(app: FastifyInstance): Promise<void>
         tenantName: payment.tenantNameSnapshot,
         kosName: payment.kos.name,
         kosAddress: payment.kos.address,
+        utilityModel: payment.kos.utilityModel as UtilityModel,
       });
 
       return reply.send(payload);
@@ -414,6 +420,7 @@ export async function registerPaymentRoutes(app: FastifyInstance): Promise<void>
         kosName: payment.kos.name,
         kosAddress: payment.kos.address,
         ownerName: payment.kos.owner.name,
+        utilityModel: payment.kos.utilityModel as UtilityModel,
         tenantName: payment.tenantNameSnapshot,
         roomCode: payment.roomCodeSnapshot,
         billingPeriod: payment.billingPeriod,
