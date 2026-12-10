@@ -98,7 +98,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`glass-sheet w-full ${maxWidthClass} rounded-[26px] p-6`}
+        className={`glass-sheet max-h-[90dvh] w-full overflow-y-auto ${maxWidthClass} rounded-[26px] p-6`}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2

@@ -307,7 +307,7 @@ export function AdminPage() {
                 type="button"
                 aria-label="Hapus pencarian"
                 onClick={() => setSearchQuery("")}
-                className="absolute top-1/2 right-2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-ink-secondary hover:bg-bg-page hover:text-ink-primary"
+                className="absolute top-1/2 right-1 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-secondary hover:bg-bg-page hover:text-ink-primary"
               >
                 <X className="h-4 w-4" />
               </button>

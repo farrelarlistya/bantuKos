@@ -52,13 +52,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-6 md:bottom-6 md:items-end"
+        className="safe-toast-bottom pointer-events-none fixed inset-x-4 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-6 md:items-end"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className="glass-toast pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-full py-3 pr-3 pl-4 text-sm font-medium tracking-[0.01em] text-ink-on-dark"
+            className="glass-toast pointer-events-auto flex w-full max-w-sm items-center justify-between gap-2 rounded-full py-2 pr-2 pl-4 text-sm font-medium tracking-[0.01em] text-ink-on-dark"
           >
             <div className="flex items-center gap-2.5">
               <span
@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Tutup notifikasi"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-on-dark/75 hover:bg-white/10 hover:text-ink-on-dark"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-on-dark/75 hover:bg-white/10 hover:text-ink-on-dark"
             >
               <X className="h-4 w-4" />
             </button>

@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SUBSCRIPTION_PLANS, type PlanCode } from "@bantukos/shared";
-import { Field, Modal, useToast } from "../components/ui";
+import { Field, Modal, PinInput, useToast } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import {
   ApiError,
@@ -159,7 +159,7 @@ export function MasukPage() {
 
         {/* Kartu Squircle Login One UI 8 */}
         <section className="glass-card rounded-[26px] p-6">
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
             <Field
               label="Nomor WhatsApp"
               hint="Contoh: 081234567890"
@@ -170,7 +170,9 @@ export function MasukPage() {
                   {...props}
                   type="tel"
                   inputMode="tel"
-                  autoComplete="tel"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   placeholder="081234567890"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
@@ -181,17 +183,10 @@ export function MasukPage() {
 
             <Field label="PIN 6 Angka" error={fieldErrors.pin}>
               {(props) => (
-                <input
+                <PinInput
                   {...props}
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="current-password"
-                  maxLength={6}
-                  placeholder="••••••"
                   value={pin}
-                  onChange={(e) =>
-                    setPin(e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
+                  onChangeValue={setPin}
                   className="font-num min-h-12 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base tracking-[0.35em] text-ink-primary placeholder:tracking-normal placeholder:text-ink-secondary/65"
                 />
               )}

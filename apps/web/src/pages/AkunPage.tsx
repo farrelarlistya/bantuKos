@@ -16,6 +16,7 @@ import {
   KeyRound,
   LogOut,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Wrench,
 } from "lucide-react";
@@ -23,9 +24,11 @@ import {
   ConfirmDialog,
   Field,
   Modal,
+  PinInput,
   useToast,
 } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
+import { usePwaInstall } from "../lib/usePwaInstall";
 import {
   ApiError,
   changePin,
@@ -42,6 +45,10 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
   const navigate = useNavigate();
   const { user, demoMode, refreshSession, logout } = useAuth();
   const { showToast } = useToast();
+  const pwaInstall = usePwaInstall();
+
+  // Modal panduan pasang aplikasi di layar utama HP
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
 
   // Status & Riwayat Paket Langganan (FR-13)
   const [subInfo, setSubInfo] = useState<SubscriptionStatusResponse | null>(null);
@@ -193,6 +200,21 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
     await logout();
     showToast("Anda sudah keluar dari akun.", "info");
     navigate("/masuk", { replace: true });
+  };
+
+  const handleInstallAppClick = async () => {
+    if (pwaInstall.isStandalone) {
+      showToast("BantuKos sudah berjalan sebagai aplikasi di layar utama.", "info");
+      return;
+    }
+    if (pwaInstall.canPrompt) {
+      const outcome = await pwaInstall.promptInstall();
+      if (outcome === "accepted") {
+        showToast("BantuKos sedang dipasang ke layar utama HP Anda.", "success");
+      }
+      return;
+    }
+    setInstallGuideOpen(true);
   };
 
   return (
@@ -455,6 +477,39 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
       <section className="glass-card overflow-hidden rounded-[26px]">
         <button
           type="button"
+          onClick={() => void handleInstallAppClick()}
+          className="flex min-h-15 w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-bg-page/60"
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-forest-soft text-brand-forest">
+              <Smartphone className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-base font-semibold text-ink-primary">
+                {pwaInstall.isStandalone
+                  ? "Terpasang sebagai Aplikasi"
+                  : "Pasang di Layar Utama HP"}
+              </p>
+              <p className="text-[13px] text-ink-secondary">
+                {pwaInstall.isStandalone
+                  ? "BantuKos dibuka layar penuh tanpa bilah browser"
+                  : pwaInstall.canPrompt
+                    ? "Ketuk untuk memasang ikon BantuKos layar penuh"
+                    : "Tambahkan ke layar utama agar terbuka seperti aplikasi"}
+              </p>
+            </div>
+          </div>
+          {pwaInstall.isStandalone ? (
+            <span className="shrink-0 rounded-full bg-brand-forest-soft px-3 py-1 text-xs font-bold text-brand-forest">
+              Aktif
+            </span>
+          ) : null}
+        </button>
+
+        <div aria-hidden="true" className="mx-5 h-px bg-border-ledger" />
+
+        <button
+          type="button"
           onClick={() => {
             setCurrentPin("");
             setNewPin("");
@@ -554,19 +609,18 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
           </>
         }
       >
-        <form id="change-pin-form" onSubmit={handleChangePin} className="space-y-3.5">
+        <form
+          id="change-pin-form"
+          onSubmit={handleChangePin}
+          autoComplete="off"
+          className="space-y-3.5"
+        >
           <Field label="PIN Saat Ini" error={pinErrors.currentPin}>
             {(props) => (
-              <input
+              <PinInput
                 {...props}
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="••••••"
                 value={currentPin}
-                onChange={(e) =>
-                  setCurrentPin(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
+                onChangeValue={setCurrentPin}
                 className="font-num min-h-11 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base tracking-[0.35em] text-ink-primary placeholder:tracking-normal"
               />
             )}
@@ -574,16 +628,10 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
 
           <Field label="PIN Baru (6 Angka)" error={pinErrors.newPin}>
             {(props) => (
-              <input
+              <PinInput
                 {...props}
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="••••••"
                 value={newPin}
-                onChange={(e) =>
-                  setNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
+                onChangeValue={setNewPin}
                 className="font-num min-h-11 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base tracking-[0.35em] text-ink-primary placeholder:tracking-normal"
               />
             )}
@@ -591,16 +639,10 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
 
           <Field label="Ulangi PIN Baru" error={pinErrors.confirmNewPin}>
             {(props) => (
-              <input
+              <PinInput
                 {...props}
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="••••••"
                 value={confirmNewPin}
-                onChange={(e) =>
-                  setConfirmNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
+                onChangeValue={setConfirmNewPin}
                 className="font-num min-h-11 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base tracking-[0.35em] text-ink-primary placeholder:tracking-normal"
               />
             )}
@@ -696,6 +738,63 @@ export function AkunPage({ onProfileUpdated }: AkunPageProps) {
               ? "Pembayaran diproses lewat mitra pembayaran resmi BantuKos."
               : "Mode simulasi lokal aktif: konfirmasi sistem pembayaran langsung aktif otomatis setelah tombol Bayar ditekan."}
           </p>
+        </div>
+      </Modal>
+
+      {/* Modal Panduan Pasang Aplikasi ke Layar Utama HP */}
+      <Modal
+        open={installGuideOpen}
+        title="Pasang di Layar Utama HP"
+        onClose={() => setInstallGuideOpen(false)}
+        footer={
+          <button
+            type="button"
+            onClick={() => setInstallGuideOpen(false)}
+            className="min-h-11 rounded-full bg-brand-forest px-6 text-sm font-semibold text-white hover:bg-brand-forest-hover"
+          >
+            Mengerti
+          </button>
+        }
+      >
+        <div className="space-y-3 text-sm text-ink-secondary">
+          {pwaInstall.isIos ? (
+            <ol className="list-decimal space-y-2 pl-5 text-ink-primary">
+              <li>
+                Ketuk tombol <strong>Bagikan</strong> (ikon kotak panah ke atas) di
+                bagian bawah Safari.
+              </li>
+              <li>
+                Pilih <strong>Tambah ke Layar Utama</strong>, lalu ketuk{" "}
+                <strong>Tambah</strong>.
+              </li>
+              <li>
+                Buka ikon <strong>BantuKos</strong> dari layar utama untuk tampilan
+                penuh tanpa bilah alamat.
+              </li>
+            </ol>
+          ) : (
+            <ol className="list-decimal space-y-2 pl-5 text-ink-primary">
+              <li>
+                Ketuk menu <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome
+                atau Samsung Internet.
+              </li>
+              <li>
+                Pilih <strong>Tambahkan ke layar utama</strong> lalu pilih{" "}
+                <strong>Instal</strong>.
+              </li>
+              <li>
+                Buka ikon <strong>BantuKos</strong> dari layar utama untuk tampilan
+                penuh tanpa bilah pencarian browser.
+              </li>
+            </ol>
+          )}
+
+          {!pwaInstall.isSecureContext ? (
+            <p className="rounded-2xl bg-status-warning-bg px-4 py-3 text-xs font-medium text-status-warning ring-1 ring-status-warning-border">
+              Untuk tampilan layar penuh tanpa bilah alamat di HP Android, buka lewat
+              tautan aman HTTPS (jalankan <code>npm run mobile:https</code> di komputer).
+            </p>
+          ) : null}
         </div>
       </Modal>
     </div>

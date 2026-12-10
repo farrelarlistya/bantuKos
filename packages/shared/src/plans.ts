@@ -30,6 +30,18 @@ export const SUBSCRIPTION_PLANS: Record<PlanCode, SubscriptionPlanSpec> = {
   },
 };
 
+export const ANNUAL_PROMO_PRICE_RUPIAH = 249000;
+
+export function resolveCheckoutPlanPrice(
+  plan: PlanCode,
+  promoActive: boolean
+): { amount: number; isPromoAnnual: boolean } {
+  if (plan === "annual" && promoActive) {
+    return { amount: ANNUAL_PROMO_PRICE_RUPIAH, isPromoAnnual: true };
+  }
+  return { amount: SUBSCRIPTION_PLANS[plan].priceRupiah, isPromoAnnual: false };
+}
+
 export type SubscriptionState = "ACTIVE" | "EXPIRING_SOON" | "EXPIRED";
 
 export interface SubscriptionEvaluation {

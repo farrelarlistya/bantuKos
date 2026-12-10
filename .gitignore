@@ -13,6 +13,8 @@ build/
 coverage/
 .turbo/
 .vite/
+.next/
+apps/landing/.next/
 *.tsbuildinfo
 
 # Local database & runtime storage

@@ -15,6 +15,9 @@ export interface SendMagicLinkEmailInput {
   purpose: "ACTIVATION" | "RECOVERY";
   actionUrl: string;
   planLabel?: string;
+  orderCode?: string;
+  includesBonus?: boolean;
+  landingBaseUrl?: string;
 }
 
 export interface EmailAdapter {
@@ -31,7 +34,9 @@ class LocalEmailAdapter implements EmailAdapter {
   ): Promise<SimulatedEmailRecord> {
     const subject =
       input.purpose === "ACTIVATION"
-        ? "Akses BantuKos Anda Aktif — Masuk & Atur PIN"
+        ? input.orderCode
+          ? `Akses BantuKos Anda Aktif (${input.orderCode})`
+          : "Akses BantuKos Anda Aktif — Masuk & Atur PIN"
         : "Tautan Masuk BantuKos (Pemulihan PIN)";
 
     const record: SimulatedEmailRecord = {
@@ -62,6 +67,21 @@ class LocalEmailAdapter implements EmailAdapter {
           ? "Masuk & Aktifkan BantuKos"
           : "Masuk & Atur PIN Baru";
 
+      const bonusSection =
+        input.purpose === "ACTIVATION" &&
+        input.includesBonus &&
+        input.orderCode &&
+        input.landingBaseUrl
+          ? `
+            <p style="margin-top:20px;"><strong>3 Panduan Bonus Siap Pakai Anda:</strong></p>
+            <ul>
+              <li><a href="${input.landingBaseUrl}/api/bonus/checklist-serah-terima-kamar?order=${encodeURIComponent(input.orderCode)}">Checklist Serah Terima Kamar Anti Debat Deposit</a></li>
+              <li><a href="${input.landingBaseUrl}/api/bonus/tata-tertib-perjanjian-kos?order=${encodeURIComponent(input.orderCode)}">Draf Tata Tertib dan Perjanjian Sewa Kos 1 Halaman</a></li>
+              <li><a href="${input.landingBaseUrl}/api/bonus/panduan-cas-elektronik-penyesuaian-sewa?order=${encodeURIComponent(input.orderCode)}">Panduan Hitung Cas Elektronik dan Penyesuaian Tarif Sewa</a></li>
+            </ul>
+          `
+          : "";
+
       try {
         await fetch("https://api.resend.com/emails", {
           method: "POST",
@@ -78,6 +98,7 @@ class LocalEmailAdapter implements EmailAdapter {
                 <h2>Halo ${input.recipientName}</h2>
                 ${intro}
                 <p><a href="${input.actionUrl}" style="display:inline-block;padding:12px 24px;background:#1e4d3b;color:#ffffff;text-decoration:none;border-radius:9999px;font-weight:600;">${buttonText}</a></p>
+                ${bonusSection}
                 <p style="font-size:13px;color:#5a544c;">Tautan ini hanya berlaku satu kali pakai.</p>
               </div>
             `,

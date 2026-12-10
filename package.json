@@ -7,12 +7,17 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "concurrently -n api,web -c green,cyan \"npm run dev:api\" \"npm run dev:web\"",
+    "dev": "concurrently -n api,web,landing -c green,cyan,yellow \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:landing\"",
     "dev:api": "npm --workspace=@bantukos/api run dev",
     "dev:web": "npm --workspace=@bantukos/web run dev",
-    "build": "npm --workspace=@bantukos/shared run build && npm --workspace=@bantukos/api run build && npm --workspace=@bantukos/web run build",
-    "typecheck": "npm --workspace=@bantukos/shared run typecheck && npm --workspace=@bantukos/api run typecheck && npm --workspace=@bantukos/web run typecheck",
+    "dev:landing": "npm --workspace=@bantukos/landing run dev",
+    "mobile": "node scripts/start-mobile.mjs",
+    "mobile:https": "node scripts/start-mobile.mjs --https",
+    "build": "npm --workspace=@bantukos/shared run build && npm --workspace=@bantukos/api run build && npm --workspace=@bantukos/web run build && npm --workspace=@bantukos/landing run build",
+    "typecheck": "npm --workspace=@bantukos/shared run typecheck && npm --workspace=@bantukos/api run typecheck && npm --workspace=@bantukos/web run typecheck && npm --workspace=@bantukos/landing run typecheck",
     "test": "npm --workspace=@bantukos/shared run test",
+    "verify:integration": "npm --workspace=@bantukos/api run verify:integration",
+    "verify:all": "npm run test && npm --workspace=@bantukos/api run verify:m2 && npm --workspace=@bantukos/api run verify:m3 && npm --workspace=@bantukos/api run verify:m4 && npm --workspace=@bantukos/api run verify:m5 && npm --workspace=@bantukos/api run verify:integration",
     "db:generate": "npm --workspace=@bantukos/api run db:generate",
     "db:push": "npm --workspace=@bantukos/api run db:push",
     "demo:reset": "npm --workspace=@bantukos/api run demo:reset"

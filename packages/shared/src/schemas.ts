@@ -734,3 +734,70 @@ export const DevResetDemoResponseSchema = z.object({
 });
 
 export type DevResetDemoResponse = z.infer<typeof DevResetDemoResponseSchema>;
+
+// ==========================================
+// Kontrak Integrasi LandingPage ↔ API
+// ==========================================
+
+export const LandingVariantSchema = z.enum(["a", "b"]);
+export type LandingVariant = z.infer<typeof LandingVariantSchema>;
+
+export const LandingCtaPositionSchema = z.enum([
+  "cta_1_hero",
+  "cta_2_benefit",
+  "cta_3_scarcity",
+  "cta_4_faq",
+]);
+export type LandingCtaPosition = z.infer<typeof LandingCtaPositionSchema>;
+
+export const PromoStatusResponseSchema = z.object({
+  quotaLimit: z.number().int(),
+  paidAnnualPromoCount: z.number().int(),
+  remainingQuota: z.number().int(),
+  promoEndTimestamp: z.string(),
+  promoActive: z.boolean(),
+});
+export type PromoStatusResponse = z.infer<typeof PromoStatusResponseSchema>;
+
+export const LandingCheckoutRequestSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama lengkap wajib diisi minimal 2 huruf.")
+    .max(80, "Nama lengkap maksimal 80 karakter."),
+  whatsapp: WhatsappSchema,
+  email: EmailSchema,
+  plan: PlanCodeSchema.default("annual"),
+  variant: LandingVariantSchema.default("a"),
+  ctaPosition: LandingCtaPositionSchema.default("cta_1_hero"),
+  landingOrigin: z.string().url().optional(),
+});
+export type LandingCheckoutRequest = z.infer<typeof LandingCheckoutRequestSchema>;
+
+export const LandingCheckoutResponseSchema = z.object({
+  orderCode: z.string(),
+  mode: z.enum(["simulation", "mayar"]),
+  checkoutUrl: z.string(),
+  amount: z.number().int(),
+  isPromoAnnual: z.boolean(),
+});
+export type LandingCheckoutResponse = z.infer<typeof LandingCheckoutResponseSchema>;
+
+export const LandingOrderDetailResponseSchema = z.object({
+  orderCode: z.string(),
+  status: z.enum(["PENDING", "PAID"]),
+  plan: PlanCodeSchema,
+  planLabel: z.string(),
+  amount: z.number().int(),
+  isPromoAnnual: z.boolean(),
+  hasBonus: z.boolean(),
+  buyerName: z.string(),
+  buyerWhatsapp: z.string(),
+  buyerEmail: z.string(),
+  variant: LandingVariantSchema,
+  hasPin: z.boolean(),
+  isExistingAccount: z.boolean(),
+  activationUrl: z.string().nullable(),
+  loginUrl: z.string(),
+});
+export type LandingOrderDetailResponse = z.infer<typeof LandingOrderDetailResponseSchema>;

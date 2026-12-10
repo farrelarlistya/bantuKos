@@ -6,6 +6,7 @@ import { registerCashRoutes } from "./routes/cash.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
 import { registerDevRoutes } from "./routes/dev.js";
 import { registerKosRoutes } from "./routes/kos.js";
+import { registerLandingRoutes } from "./routes/landing.js";
 import { registerPaymentRoutes } from "./routes/payments.js";
 import { registerRoomRoutes } from "./routes/rooms.js";
 import { registerSubscriptionRoutes } from "./routes/subscriptions.js";
@@ -45,6 +46,7 @@ export async function buildServer() {
   await registerPaymentRoutes(app);
   await registerCashRoutes(app);
   await registerSubscriptionRoutes(app);
+  await registerLandingRoutes(app);
   await registerDevRoutes(app);
 
   return app;

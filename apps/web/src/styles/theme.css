@@ -75,6 +75,14 @@
       radial-gradient(circle at 16% 82%, rgba(154, 61, 32, 0.08) 0%, rgba(154, 61, 32, 0) 38%);
     background-attachment: fixed;
     color: var(--color-ink-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (display-mode: standalone) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
   }
 
   ::selection {
@@ -99,6 +107,11 @@
 .font-num {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
+}
+
+/* Masking visual untuk input PIN 6 angka tanpa memicu prompt Save/Change Password browser */
+.pin-mask {
+  -webkit-text-security: disc;
 }
 
 .bg-hero-ledger {
@@ -286,6 +299,35 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Safe-area PWA Standalone (notch & home indicator di Android/iOS) */
+.safe-top {
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+}
+
+.safe-bottom-nav {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-main-pb {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .safe-main-pb {
+    padding-bottom: 1.75rem;
+  }
+}
+
+.safe-toast-bottom {
+  bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .safe-toast-bottom {
+    bottom: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

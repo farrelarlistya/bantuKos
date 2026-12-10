@@ -6,7 +6,13 @@ import {
   type ActivationInspectResponse,
 } from "@bantukos/shared";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import { EmptyState, Field, SkeletonBlock, useToast } from "../components/ui";
+import {
+  EmptyState,
+  Field,
+  PinInput,
+  SkeletonBlock,
+  useToast,
+} from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import {
   ApiError,
@@ -169,7 +175,9 @@ export function AktivasiPage() {
   const heading =
     info.purpose === "RECOVERY"
       ? "Atur PIN 6 Angka Baru"
-      : "Aktifkan Akun BantuKos";
+      : !needsPin && !needsKos
+        ? "Masa Aktif Paket Diperpanjang"
+        : "Aktifkan Akun BantuKos";
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-8 text-ink-primary">
@@ -198,7 +206,7 @@ export function AktivasiPage() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             {needsPin ? (
               <>
                 <Field
@@ -210,17 +218,12 @@ export function AktivasiPage() {
                   error={fieldErrors.pin}
                 >
                   {(props) => (
-                    <input
+                    <PinInput
                       {...props}
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={6}
                       required
                       placeholder="Contoh: 120580"
                       value={pin}
-                      onChange={(e) =>
-                        setPin(e.target.value.replace(/\D/g, "").slice(0, 6))
-                      }
+                      onChangeValue={setPin}
                       className="font-num min-h-12 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base tracking-[0.35em] text-ink-primary placeholder:tracking-normal placeholder:text-ink-secondary/65"
                     />
                   )}
@@ -228,17 +231,11 @@ export function AktivasiPage() {
 
                 <Field label="Ulangi PIN 6 Angka" error={fieldErrors.pinConfirm}>
                   {(props) => (
-                    <input
+                    <PinInput
                       {...props}
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={6}
                       required
-                      placeholder="••••••"
                       value={pinConfirm}
-                      onChange={(e) =>
-                        setPinConfirm(e.target.value.replace(/\D/g, "").slice(0, 6))
-                      }
+                      onChangeValue={setPinConfirm}
                       className="font-num min-h-12 w-full rounded-2xl border border-border-strong bg-bg-card px-4 text-base tracking-[0.35em] text-ink-primary placeholder:tracking-normal placeholder:text-ink-secondary/65"
                     />
                   )}
@@ -328,7 +325,11 @@ export function AktivasiPage() {
               disabled={submitting}
               className="flex min-h-12 w-full items-center justify-center rounded-full bg-brand-forest px-6 text-base font-semibold text-white transition-colors hover:bg-brand-forest-hover disabled:opacity-50"
             >
-              {submitting ? "Menyimpan..." : "Simpan & Lanjutkan"}
+              {submitting
+                ? "Menyimpan..."
+                : !needsPin && !needsKos
+                  ? "Masuk ke Beranda"
+                  : "Simpan & Lanjutkan"}
             </button>
           </form>
         </section>

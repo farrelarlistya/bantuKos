@@ -87,7 +87,7 @@ export function AppShell({
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Minimal One UI 8 Top Utility Strip (< 768px) */}
-        <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 md:hidden">
+        <header className="safe-top flex items-center justify-between gap-3 px-4 pb-1 md:hidden">
           <img
             src="/brand/bantukos-wordmark.png"
             alt="BantuKos"
@@ -100,14 +100,14 @@ export function AppShell({
         </header>
 
         {/* Main Workspace */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-2 pb-28 md:px-8 md:py-7">
+        <main className="safe-main-pb mx-auto w-full max-w-5xl flex-1 px-3.5 pt-2 md:px-8 md:py-7">
           {children}
         </main>
 
         {/* Iconic One UI 8 Floating Pill Bottom Navigation Bar (< 768px) */}
         <nav
           aria-label="Navigasi bawah"
-          className="pointer-events-none fixed inset-x-4 bottom-4 z-30 md:hidden"
+          className="safe-bottom-nav pointer-events-none fixed inset-x-4 z-30 md:hidden"
         >
           <div className="glass-nav pointer-events-auto mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full p-1.5">
             {NAV_ITEMS.map((item) => {

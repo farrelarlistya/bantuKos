@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AdminExtendSubscriptionRequestSchema,
   AdminResetPinRequestSchema,
+  ANNUAL_PROMO_PRICE_RUPIAH,
   BillingPeriodSchema,
   buildReceiptShareMessage,
   buildReceiptShareWaUrl,
@@ -20,11 +21,13 @@ import {
   formatRupiah,
   getBillingPeriod,
   isValidIndonesianWhatsapp,
+  LandingCheckoutRequestSchema,
   LoginRequestSchema,
   normalizeWhatsapp,
   PinSchema,
   RecordRentPaymentRequestSchema,
   RenewSubscriptionRequestSchema,
+  resolveCheckoutPlanPrice,
   resolveEffectivePlan,
   RoomMutationInputSchema,
   shiftBillingPeriod,
@@ -437,5 +440,51 @@ describe("M4 void reversal, subscription renewal, admin, and dev schemas", () =>
 
     expect(DevShiftClockRequestSchema.safeParse({ deltaDays: 3 }).success).toBe(true);
     expect(DevShiftClockRequestSchema.safeParse({ deltaDays: 1.5 }).success).toBe(false);
+  });
+});
+
+describe("LandingPage checkout & promo pricing contracts", () => {
+  it("resolves plan prices for promo active vs inactive", () => {
+    expect(resolveCheckoutPlanPrice("monthly", true)).toEqual({
+      amount: 35000,
+      isPromoAnnual: false,
+    });
+    expect(resolveCheckoutPlanPrice("monthly", false)).toEqual({
+      amount: 35000,
+      isPromoAnnual: false,
+    });
+    expect(resolveCheckoutPlanPrice("semiannual", true)).toEqual({
+      amount: 165000,
+      isPromoAnnual: false,
+    });
+    expect(resolveCheckoutPlanPrice("semiannual", false)).toEqual({
+      amount: 165000,
+      isPromoAnnual: false,
+    });
+    expect(resolveCheckoutPlanPrice("annual", true)).toEqual({
+      amount: ANNUAL_PROMO_PRICE_RUPIAH,
+      isPromoAnnual: true,
+    });
+    expect(resolveCheckoutPlanPrice("annual", false)).toEqual({
+      amount: 299000,
+      isPromoAnnual: false,
+    });
+  });
+
+  it("normalizes WA, lowercases email, and applies defaults on LandingCheckoutRequestSchema", () => {
+    const parsed = LandingCheckoutRequestSchema.parse({
+      name: "  Ibu Ratna  ",
+      whatsapp: "0812-3456-7890",
+      email: "  Ratna.Kos@Gmail.COM ",
+    });
+
+    expect(parsed).toEqual({
+      name: "Ibu Ratna",
+      whatsapp: "6281234567890",
+      email: "ratna.kos@gmail.com",
+      plan: "annual",
+      variant: "a",
+      ctaPosition: "cta_1_hero",
+    });
   });
 });

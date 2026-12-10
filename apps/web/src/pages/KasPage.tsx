@@ -264,7 +264,7 @@ export function KasPage({ onCashChanged }: KasPageProps) {
             type="button"
             aria-label="Bulan sebelumnya"
             onClick={() => handleShiftMonth(-1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-primary transition-colors hover:bg-bg-page"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-primary transition-colors hover:bg-bg-page"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -277,7 +277,7 @@ export function KasPage({ onCashChanged }: KasPageProps) {
             type="button"
             aria-label="Bulan berikutnya"
             onClick={() => handleShiftMonth(1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-primary transition-colors hover:bg-bg-page"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-primary transition-colors hover:bg-bg-page"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
